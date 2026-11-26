@@ -55,7 +55,7 @@ class GroupPolicyTest extends TestCase
             'admin on a group' => ['admin', 'group', $all],
             'admin on an admin group' => ['admin', 'adminGroup', $all],
             'manager on a group' => ['manager', 'group', $manager],
-            'manager on an admin group' => ['manager', 'adminGroup', ['addMember' => false] + $manager],
+            'manager on an admin group' => ['manager', 'adminGroup', ['addMember' => false, 'removeMember' => false] + $manager],
             'outsider on a group' => ['outsider', 'group', $none],
         ];
     }
@@ -98,5 +98,15 @@ class GroupPolicyTest extends TestCase
             ->post(route('groups.members.store', $this->groups['adminGroup']), ['cid' => $member->id])
             ->assertForbidden();
         $this->assertFalse($this->groups['adminGroup']->members()->whereKey($member->id)->exists());
+    }
+
+    public function test_a_manager_may_not_remove_members_of_an_admin_group_over_http(): void
+    {
+        $admin = $this->users['admin'];
+
+        $this->actingAs($this->users['manager'])
+            ->delete(route('groups.members.destroy', [$this->groups['adminGroup'], $admin]))
+            ->assertForbidden();
+        $this->assertTrue($this->groups['adminGroup']->members()->whereKey($admin->id)->exists());
     }
 }

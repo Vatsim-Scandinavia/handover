@@ -49,16 +49,12 @@ class GroupPolicy
 
     public function addMember(User $user, Group $group): bool
     {
-        if ($group->is_admin_group) {
-            return $this->service->isAdmin($user);
-        }
-
-        return $this->service->canManage($user, $group);
+        return $this->mayChangeMembers($user, $group);
     }
 
     public function removeMember(User $user, Group $group): bool
     {
-        return $this->service->canManage($user, $group);
+        return $this->mayChangeMembers($user, $group);
     }
 
     /** Whether the user may nest the group in another or nest others in it. */
@@ -75,5 +71,15 @@ class GroupPolicy
     public function manageAttributes(User $user): bool
     {
         return $this->service->isAdmin($user);
+    }
+
+    /** Only admins change an admin group's members, so a group manager can't grant or revoke admin. */
+    private function mayChangeMembers(User $user, Group $group): bool
+    {
+        if ($group->is_admin_group) {
+            return $this->service->isAdmin($user);
+        }
+
+        return $this->service->canManage($user, $group);
     }
 }
