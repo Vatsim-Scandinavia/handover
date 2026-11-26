@@ -80,7 +80,7 @@ class GroupEditModeTest extends TestCase
         $this->actingAs($this->admin())
             ->from(route('groups.show', $group))
             ->followingRedirects()
-            ->delete(route('groups.parents.destroy', ['group' => $group, 'parent' => $parent->id]))
+            ->delete(route('groups.parents.destroy', ['group' => $group, 'parent' => $parent]))
             ->assertOk()
             ->assertSee(self::EDITING, escape: false);
     }

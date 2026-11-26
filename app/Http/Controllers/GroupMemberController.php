@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Group;
-use App\Services\GroupManagerService;
 use App\Services\GroupMembershipResolver;
 use App\Services\GroupMemberships;
 use App\Services\GroupMemberships\AddOutcome;
@@ -21,7 +20,6 @@ use Illuminate\Http\Request;
 class GroupMemberController extends Controller
 {
     public function __construct(
-        private readonly GroupManagerService $service,
         private readonly GroupMembershipResolver $resolver,
         private readonly GroupMemberships $memberships,
     ) {}
@@ -58,7 +56,7 @@ class GroupMemberController extends Controller
         ])->all();
 
         $group->load('children');
-        $memberGroupOptions = $isAdmin ? $group->nestingOptions($group->children) : [];
+        $memberGroupOptions = $user->can('nest', $group) ? $group->nestingOptions($group->children) : [];
 
         return view('groups.members', ['group' => $group, 'members' => $members, 'search' => $search, 'memberSources' => $memberSources, 'memberGroupOptions' => $memberGroupOptions]);
     }
@@ -82,7 +80,7 @@ class GroupMemberController extends Controller
 
         return response()->json($users->map(fn (User $user): array => [
             'id' => $user->id,
-            'name' => trim($user->first_name.' '.$user->last_name),
+            'name' => $user->full_name,
             'detail' => (string) $user->id,
             'disabled' => in_array($user->id, $memberIds, true),
         ])->values());

@@ -30,10 +30,10 @@
             @foreach($group->children as $child)
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <a href="{{ route('groups.members.index', $child) }}" class="text-decoration-none">{{ $child->name }}</a>
-                @if($isAdmin)
-                <x-remove-button :action="route('groups.children.destroy', ['group' => $group, 'child' => $child->id])"
+                @can('nest', $group)
+                <x-remove-button :action="route('groups.children.destroy', ['group' => $group, 'child' => $child])"
                     :label="'Remove '.$child->name.' from '.$group->name" />
-                @endif
+                @endcan
             </li>
             @endforeach
         </ul>
@@ -41,14 +41,14 @@
         <p class="text-muted">None.</p>
         @endif
 
-        @if($isAdmin)
+        @can('nest', $group)
         <form method="POST" action="{{ route('groups.children.store', $group) }}">
             @csrf
             <x-picker id="member-group" name="child_id" label="Group to add as a member" placeholder="Find a group"
                 button="Add group" :options="$memberGroupOptions" invalid-hint="Pick a group from the list." />
         </form>
         @error('child_id')<div class="text-danger mt-1" role="alert">{{ $message }}</div>@enderror
-        @endif
+        @endcan
         </section>
 
         <section class="page-section">
@@ -76,7 +76,7 @@
                     @php $src = $memberSources[$member->id]; @endphp
                     <tr>
                         <td class="id">{{ $member->id }}</td>
-                        <td>{{ $member->first_name }} {{ $member->last_name }}</td>
+                        <td>{{ $member->full_name }}</td>
                         <td>{{ $member->email }}</td>
                         <td>
                             @if($src['direct'])
@@ -90,9 +90,10 @@
                             @can('removeMember', $group)
                             @if($src['direct'])
                             <x-remove-button :action="route('groups.members.destroy', [$group, $member])"
-                                :label="'Remove '.$member->first_name.' '.$member->last_name"
+                                :label="'Remove '.$member->full_name"
                                 confirm="Remove this member?" />
                             @endif
+                            @endcan
                         </td>
                     </tr>
                     @empty

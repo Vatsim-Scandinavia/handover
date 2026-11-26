@@ -34,9 +34,9 @@ class UserCollection extends JsonResource
 
                 'name_last' => ($this->tokenCan('full_name')) ? $this->last_name : null,
 
-                'name_full' => ($this->tokenCan('full_name')) ? "{$this->first_name} {$this->last_name}" : null,
+                'name_full' => ($this->tokenCan('full_name')) ? $this->full_name : null,
 
-                'name_full_cid' => ($this->tokenCan('full_name')) ? "{$this->first_name} {$this->last_name} ({$this->id})" : null,
+                'name_full_cid' => ($this->tokenCan('full_name')) ? "{$this->full_name} ({$this->id})" : null,
 
                 'email' => ($this->tokenCan('email')) ? $this->email : null,
 

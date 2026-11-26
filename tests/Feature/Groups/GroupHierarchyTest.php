@@ -63,7 +63,7 @@ class GroupHierarchyTest extends TestCase
         DB::table('group_hierarchy')->insert(['parent_id' => $parent->id, 'child_id' => $child->id]);
 
         $this->actingAs($this->admin())
-            ->delete(route('groups.parents.destroy', ['group' => $child, 'parent' => $parent->id]))
+            ->delete(route('groups.parents.destroy', ['group' => $child, 'parent' => $parent]))
             ->assertRedirect();
 
         $this->assertFalse($this->edgeExists($child, $parent));
@@ -129,8 +129,8 @@ class GroupHierarchyTest extends TestCase
             ->assertViewHas('indirectMemberOf.0.group.id', $top->id)
             ->assertViewHas('indirectMemberOf.0.through', ['vACC Scandinavia'])
             ->assertSee(route('groups.show', $top))
-            ->assertSee(route('groups.parents.destroy', ['group' => $group, 'parent' => $parent->id]))
-            ->assertDontSee(route('groups.parents.destroy', ['group' => $group, 'parent' => $top->id]));
+            ->assertSee(route('groups.parents.destroy', ['group' => $group, 'parent' => $parent]))
+            ->assertDontSee(route('groups.parents.destroy', ['group' => $group, 'parent' => $top]));
     }
 
     public function test_admin_can_nest_a_child_group(): void
@@ -168,7 +168,7 @@ class GroupHierarchyTest extends TestCase
         DB::table('group_hierarchy')->insert(['parent_id' => $group->id, 'child_id' => $child->id]);
 
         $this->actingAs($this->admin())
-            ->delete(route('groups.children.destroy', ['group' => $group, 'child' => $child->id]))
+            ->delete(route('groups.children.destroy', ['group' => $group, 'child' => $child]))
             ->assertRedirect();
 
         $this->assertFalse($this->edgeExists($child, $group));
@@ -205,7 +205,7 @@ class GroupHierarchyTest extends TestCase
         DB::table('group_hierarchy')->insert(['parent_id' => $group->id, 'child_id' => $child->id]);
 
         $this->actingAs($manager)
-            ->delete(route('groups.children.destroy', ['group' => $group, 'child' => $child->id]))
+            ->delete(route('groups.children.destroy', ['group' => $group, 'child' => $child]))
             ->assertForbidden();
 
         // Edge must still exist — the forbidden request must not have deleted it.
@@ -242,7 +242,7 @@ class GroupHierarchyTest extends TestCase
             ->get(route('groups.show', $group))
             ->assertOk()
             ->assertSee(route('groups.parents.store', $group))     // add control
-            ->assertSee(route('groups.parents.destroy', ['group' => $group, 'parent' => $parent->id]))   // per-row remove
+            ->assertSee(route('groups.parents.destroy', ['group' => $group, 'parent' => $parent]))   // per-row remove
             ->assertSee('parentIsAdmin', false)          // warning shown reactively on picking an admin parent
             ->assertViewHas('memberOfOptions', fn (array $options): bool => collect($options)->contains(
                 fn (array $o): bool => $o['admin'] === true && $o['disabled'] === false))  // admin groups flagged for the warning
@@ -260,7 +260,7 @@ class GroupHierarchyTest extends TestCase
             ->get(route('groups.members.index', $group))
             ->assertOk()
             ->assertSee(route('groups.children.store', $group))    // add control
-            ->assertSee(route('groups.children.destroy', ['group' => $group, 'child' => $child->id]))
+            ->assertSee(route('groups.children.destroy', ['group' => $group, 'child' => $child]))
             ->assertViewMissing('memberOfOptions')
             ->assertViewHas('memberGroupOptions', fn (array $options): bool => collect($options)->contains(
                 fn (array $o): bool => $o['id'] === $child->id && $o['disabled'] === true));
@@ -290,13 +290,13 @@ class GroupHierarchyTest extends TestCase
             ->assertDontSee('x-data="{ editing', false) // no Alpine edit toggle for managers
             ->assertSee($parent->name)           // member of renders read-only
             ->assertDontSee(route('groups.parents.store', $group))
-            ->assertDontSee(route('groups.parents.destroy', ['group' => $group, 'parent' => $parent->id]));
+            ->assertDontSee(route('groups.parents.destroy', ['group' => $group, 'parent' => $parent]));
 
         $this->actingAs($manager)
             ->get(route('groups.members.index', $group))
             ->assertOk()
             ->assertSee($child->name)            // member groups render read-only
             ->assertDontSee(route('groups.children.store', $group))
-            ->assertDontSee(route('groups.children.destroy', ['group' => $group, 'child' => $child->id]));
+            ->assertDontSee(route('groups.children.destroy', ['group' => $group, 'child' => $child]));
     }
 }

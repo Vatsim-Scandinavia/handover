@@ -14,22 +14,26 @@
 @endphp
 <div class="card groups-overview">
     <x-page-header title="Groups">
-        @if($isAdmin)
+        @can('create', \App\Models\Group::class)
             <span class="badge bg-danger">System administrator</span>
         @else
             <span class="badge bg-secondary">Group manager</span>
-        @endif
+        @endcan
         <x-slot:actions>
-            @if($isAdmin)
+            @can('manageRules', \App\Models\Group::class)
             <a href="{{ route('groups.rules.overview') }}" class="btn btn-sm btn-outline-secondary">Manager rules</a>
+            @endcan
+            @can('manageAttributes', \App\Models\Group::class)
             <a href="{{ route('groups.attributes.index') }}" class="btn btn-sm btn-outline-secondary">Attribute definitions</a>
+            @endcan
+            @can('create', \App\Models\Group::class)
             <a href="{{ route('groups.create') }}" class="btn btn-sm btn-primary">New group</a>
-            @endif
+            @endcan
         </x-slot:actions>
     </x-page-header>
     <div class="card-body">
         @if($total === 0)
-            <p class="empty-state">No groups yet.@if($isAdmin) <a href="{{ route('groups.create') }}">Create the first group</a>.@endif</p>
+            <p class="empty-state">No groups yet.@can('create', \App\Models\Group::class) <a href="{{ route('groups.create') }}">Create the first group</a>.@endcan</p>
         @else
         <form method="GET" action="{{ route('groups.index') }}" role="search">
             <div class="search d-flex gap-2">

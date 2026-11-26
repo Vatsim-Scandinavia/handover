@@ -35,12 +35,7 @@ class GroupController extends Controller
      */
     public function index(Request $request, #[CurrentUser] User $user): Factory|View
     {
-        $isAdmin = $this->service->isAdmin($user);
-
-        $visible = Group::query();
-        if (! $isAdmin) {
-            $visible->whereIn('id', $this->service->manageableGroupIds($user));
-        }
+        $visible = $this->service->visibleGroups($user);
         $total = (clone $visible)->count();
 
         $q = $request->query('q');
@@ -66,7 +61,7 @@ class GroupController extends Controller
         $sections = $this->sections($groups, $groupBy);
         $suggestions = $query->suggestions($groups);
 
-        return view('groups.index', ['groups' => $groups, 'total' => $total, 'query' => $query, 'sort' => $sort, 'definitions' => $definitions, 'groupBy' => $groupBy, 'sections' => $sections, 'suggestions' => $suggestions, 'isAdmin' => $isAdmin]);
+        return view('groups.index', ['groups' => $groups, 'total' => $total, 'query' => $query, 'sort' => $sort, 'definitions' => $definitions, 'groupBy' => $groupBy, 'sections' => $sections, 'suggestions' => $suggestions]);
     }
 
     /**
@@ -133,14 +128,10 @@ class GroupController extends Controller
                 'through' => $group->parents->whereIn('id', $through[$g->id])->pluck('name')->sort()->values()->all(),
             ])->all();
 
-        $definitions = collect();
-        $memberOfOptions = [];
-        if ($isAdmin) {
-            $definitions = GroupAttributeDefinition::query()->orderBy('key')->get();
-            $memberOfOptions = $group->nestingOptions($group->parents);
-        }
+        $definitions = $user->can('update', $group) ? GroupAttributeDefinition::query()->orderBy('key')->get() : collect();
+        $memberOfOptions = $user->can('nest', $group) ? $group->nestingOptions($group->parents) : [];
 
-        return view('groups.show', ['group' => $group, 'isAdmin' => $isAdmin, 'grantingRules' => $grantingRules, 'editing' => $editing, 'definitions' => $definitions, 'indirectMemberOf' => $indirectMemberOf, 'memberOfOptions' => $memberOfOptions]);
+        return view('groups.show', ['group' => $group, 'grantingRules' => $grantingRules, 'editing' => $editing, 'definitions' => $definitions, 'indirectMemberOf' => $indirectMemberOf, 'memberOfOptions' => $memberOfOptions]);
     }
 
     public function update(Request $request, Group $group)

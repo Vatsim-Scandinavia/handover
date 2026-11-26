@@ -30,14 +30,8 @@ class GroupHierarchyController extends Controller
     public function destroy(Group $group, Group $parent): RedirectResponse
     {
         $this->authorize('nest', $group);
-        $parent = Group::query()->findOrFail($parent);
 
-        $outcome = $this->memberships->unnest($group, $parent);
-
-        return EditMode::keep(match ($outcome) {
-            UnnestOutcome::Unnested => back()->with('success', "Removed {$group->name} from {$parent->name}."),
-            UnnestOutcome::NotNested => back()->with('info', "{$group->name} is not a member of {$parent->name}. No action taken."),
-        });
+        return EditMode::keep($this->unnested($group, $parent));
     }
 
     // Add another group as a member of {group}.
@@ -46,8 +40,6 @@ class GroupHierarchyController extends Controller
         $this->authorize('nest', $group);
         $request->validate(['child_id' => ['required', 'uuid', 'exists:groups,id']]);
         $child = Group::query()->findOrFail($request->string('child_id')->toString());
-
-        $outcome = $this->memberships->nest($child, $group);
 
         // Member groups live on the members page, which has no edit mode to keep.
         return $this->nested($child, $group, 'child_id');

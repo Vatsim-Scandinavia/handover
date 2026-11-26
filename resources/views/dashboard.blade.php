@@ -5,7 +5,7 @@
 @section('content')
     <h1>Your account</h1>
     {{-- The bar hides the name and CID on narrow screens. --}}
-    <p class="shell-who-narrow">{{ Auth::user()->first_name }} {{ Auth::user()->last_name }} <span class="shell-cid">{{ Auth::user()->id }}</span></p>
+    <p class="shell-who-narrow">{{ Auth::user()->full_name }} <span class="shell-cid">{{ Auth::user()->id }}</span></p>
 
     <h2>Services you've signed in to</h2>
     @if($clients->isEmpty())

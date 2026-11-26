@@ -7,7 +7,7 @@
      the initial disabled state server-side (no flash before Alpine), and
      `:disabled="!editing"` keeps it in sync. Managers get no x-data, so they
      are always read-only. --}}
-<div class="card"@if($isAdmin) x-data="{ editing: {{ $editing ? 'true' : 'false' }}, parentIsAdmin: false }"@endif>
+<div class="card"@can('update', $group) x-data="{ editing: {{ $editing ? 'true' : 'false' }}, parentIsAdmin: false }"@endcan>
     <x-page-header :title="$group->name" :crumbs="[['Groups', route('groups.index')]]">
         @if($group->is_admin_group)
             <span class="badge bg-danger">Admin</span>
@@ -19,20 +19,22 @@
         </x-slot:meta>
         <x-slot:actions>
             <a href="{{ route('groups.members.index', $group) }}" class="btn btn-sm btn-outline-primary">Members ({{ $group->members_count }})</a>
-            @if($isAdmin)
+            @can('manageRules', \App\Models\Group::class)
             <a href="{{ route('groups.rules.index', $group) }}" class="btn btn-sm btn-outline-secondary">Manager rules</a>
+            @endcan
+            @can('update', $group)
             <button type="button" class="btn btn-sm btn-primary" x-on:click="editing = !editing">
                 <span x-show="!editing"><span aria-hidden="true">✎ </span>Edit</span>
                 <span x-show="editing" x-cloak><span aria-hidden="true">✓ </span>Done</span>
             </button>
-            @endif
+            @endcan
         </x-slot:actions>
     </x-page-header>
     <div class="card-body">
 
         <section class="page-section">
         {{-- ── Core fields ─────────────────────────────────────────────── --}}
-        @if($isAdmin)
+        @can('update', $group)
         <form method="POST" action="{{ route('groups.update', $group) }}">
             @csrf @method('PATCH')
             {{-- A disabled <fieldset> natively disables every control inside it,
@@ -48,10 +50,10 @@
         </form>
         @else
             @include('groups._overview')
-        @endif
+        @endcan
 
         {{-- ── Access context ──────────────────────────────────────────── --}}
-        @if($isAdmin)
+        @can('update', $group)
         <div class="mt-3 text-muted small">
             <span class="badge bg-danger">System Administrator</span> You have full administrative access.
         </div>
@@ -60,7 +62,7 @@
             <span class="badge bg-secondary">Group Manager</span> <strong>Your access is granted by:</strong>
             <ul class="mb-0">@foreach($grantingRules as $rule)<li>{{ $rule }}</li>@endforeach</ul>
         </div>
-        @endif
+        @endcan
         </section>
 
         {{-- ── Member of: direct parents, then the groups they lead to.
@@ -74,10 +76,10 @@
             @foreach($group->parents->sortBy('name') as $parent)
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <a href="{{ route('groups.show', $parent) }}" class="text-decoration-none">{{ $parent->name }}</a>
-                @if($isAdmin)
-                <x-remove-button :action="route('groups.parents.destroy', ['group' => $group, 'parent' => $parent->id])"
+                @can('nest', $group)
+                <x-remove-button :action="route('groups.parents.destroy', ['group' => $group, 'parent' => $parent])"
                     :label="'Remove '.$group->name.' from '.$parent->name" x-show="editing" x-cloak />
-                @endif
+                @endcan
             </li>
             @endforeach
             @foreach($indirectMemberOf as $row)
@@ -91,7 +93,7 @@
         <p class="text-muted">None.</p>
         @endif
 
-        @if($isAdmin)
+        @can('nest', $group)
         <form method="POST" action="{{ route('groups.parents.store', $group) }}"
               x-on:picked="parentIsAdmin = $event.detail?.admin === true">
             @csrf
@@ -104,17 +106,17 @@
             <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>Membership of an admin group through another group <strong>does not grant admin</strong>. Admin access is assigned directly.
         </div>
         @error('parent_id')<div class="text-danger mt-1" role="alert">{{ $message }}</div>@enderror
-        @endif
+        @endcan
         </section>
 
         {{-- ── Danger zone ─────────────────────────────────────────────── --}}
-        @if($isAdmin)
+        @can('delete', $group)
         <hr>
         <form method="POST" action="{{ route('groups.destroy', $group) }}" onsubmit="return confirm('Delete this group? It must have no members.')">
             @csrf @method('DELETE')
             <button @disabled(!$editing) :disabled="!editing" class="btn btn-outline-danger btn-sm">Delete group</button>
         </form>
-        @endif
+        @endcan
     </div>
 </div>
 @endsection

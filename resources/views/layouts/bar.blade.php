@@ -27,7 +27,7 @@
     <div class="shell-account">
         @if($account)
             @auth
-                <span class="shell-who">{{ Auth::user()->first_name }} {{ Auth::user()->last_name }} <span class="shell-cid">{{ Auth::user()->id }}</span></span>
+                <span class="shell-who">{{ Auth::user()->full_name }} <span class="shell-cid">{{ Auth::user()->id }}</span></span>
             @endauth
         @endif
         @include('layouts.theme-toggle')

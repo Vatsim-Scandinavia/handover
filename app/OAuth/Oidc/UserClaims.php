@@ -29,7 +29,7 @@ class UserClaims
         $claims = [];
 
         if (in_array('profile', $scopes, true)) {
-            $claims['name'] = trim("{$user->first_name} {$user->last_name}") ?: null;
+            $claims['name'] = $user->full_name ?: null;
             $claims['given_name'] = $user->first_name;
             $claims['family_name'] = $user->last_name;
         }
