@@ -18,6 +18,18 @@ _Avoid_: group name, group identifier
 Every group a member belongs to, directly or through a group below it in the hierarchy. It is what relying parties see and what required groups check.
 _Avoid_: all groups, inherited groups
 
+**Admin group**:
+A group whose direct members are Handover admins. Being a member only through a nested group does not make anyone an admin. Only admins may change an admin group's members.
+_Avoid_: system administrators, admin role
+
+**Group manager**:
+A member who may manage a group because a manager rule targets it. A group manager is not an admin.
+_Avoid_: moderator, group owner
+
+**Manager rule**:
+A rule that lets the members of one group manage target groups, chosen by group, tag or attribute. It matches on the manager's effective membership.
+_Avoid_: permission, access rule
+
 ### OAuth
 
 **Relying party**:
