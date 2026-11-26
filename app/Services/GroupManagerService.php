@@ -9,19 +9,32 @@ use App\Models\GroupManagerRuleByAttribute;
 use App\Models\GroupManagerRuleByGroup;
 use App\Models\GroupManagerRuleByTag;
 use App\User;
-use Illuminate\Contracts\Database\Query\Builder;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Who is an admin and which groups each group manager may manage. One
+ * instance lives for one request and remembers its answers, because the
+ * policy asks the same questions many times per page.
+ */
+#[Scoped]
 class GroupManagerService
 {
+    /** @var array<int, bool> user id => is admin */
+    private array $admins = [];
+
+    /** @var array<int, list<string>> user id => manageable group ids */
+    private array $manageable = [];
+
     public function __construct(
         private readonly GroupMembershipResolver $resolver = new GroupMembershipResolver
     ) {}
 
     public function isAdmin(User $user): bool
     {
-        return $user->groups()->where('is_admin_group', true)->exists();
+        return $this->admins[$user->id] ??= $user->groups()->where('is_admin_group', true)->exists();
     }
 
     public function canManage(User $user, Group $group): bool
@@ -33,20 +46,26 @@ class GroupManagerService
         return in_array($group->id, $this->manageableGroupIds($user), strict: true);
     }
 
-    public function manageableGroupIds(User $user): array
+    /**
+     * The groups the user may see: every group for an admin, otherwise the
+     * ones they manage. The query form of canManage.
+     *
+     * @return Builder<Group>
+     */
+    public function visibleGroups(User $user): Builder
     {
-        $version = Cache::get('groups:cache_version', 0);
+        $query = Group::query();
+        if (! $this->isAdmin($user)) {
+            $query->whereIn('id', $this->manageableGroupIds($user));
+        }
 
-        return Cache::remember(
-            "user:{$user->id}:manageable_groups:v{$version}",
-            300,
-            fn (): array => $this->resolveManageableGroupIds($user)
-        );
+        return $query;
     }
 
-    public function incrementCacheVersion(): void
+    /** @return list<string> */
+    public function manageableGroupIds(User $user): array
     {
-        Cache::increment('groups:cache_version');
+        return $this->manageable[$user->id] ??= $this->resolveManageableGroupIds($user);
     }
 
     public function grantingRulesFor(User $user, Group $group): array
@@ -108,6 +127,7 @@ class GroupManagerService
         return $rules;
     }
 
+    /** @return list<string> */
     private function resolveManageableGroupIds(User $user): array
     {
         $userGroupIds = $this->resolver->effectiveGroupIds($user);
@@ -119,29 +139,23 @@ class GroupManagerService
             ->pluck('target_group_id')
             ->toArray();
 
-        $tags = GroupManagerRuleByTag::query()->whereIn('manager_group_id', $userGroupIds)
-            ->pluck('target_tag')
-            ->toArray();
-        $byTag = empty($tags) ? [] : Group::query()->whereHas('tags', fn (Builder $q) => $q->whereIn('tag', $tags))
-            ->pluck('id')
+        // One join per rule kind: the groups whose tag or attribute a rule names.
+        $byTag = DB::table('group_tags')
+            ->join('group_manager_rules_by_tag', 'group_manager_rules_by_tag.target_tag', '=', 'group_tags.tag')
+            ->whereIn('group_manager_rules_by_tag.manager_group_id', $userGroupIds)
+            ->pluck('group_tags.group_id')
             ->toArray();
 
-        $attrRules = GroupManagerRuleByAttribute::query()->whereIn('manager_group_id', $userGroupIds)->get();
-        $byAttribute = [];
-        if ($attrRules->isNotEmpty()) {
-            $byAttribute = DB::table('group_attribute_values')
-                ->join('group_attribute_definitions', 'group_attribute_definitions.id', '=', 'group_attribute_values.attribute_definition_id')
-                ->where(function (Builder $q) use ($attrRules): void {
-                    foreach ($attrRules as $rule) {
-                        $q->orWhere(fn (Builder $w) => $w
-                            ->where('group_attribute_definitions.key', $rule->target_attribute_key)
-                            ->where('group_attribute_values.value', $rule->target_attribute_value));
-                    }
-                })
-                ->pluck('group_attribute_values.group_id')
-                ->toArray();
-        }
+        $byAttribute = DB::table('group_attribute_values')
+            ->join('group_attribute_definitions', 'group_attribute_definitions.id', '=', 'group_attribute_values.attribute_definition_id')
+            ->join('group_manager_rules_by_attribute', function (JoinClause $join): void {
+                $join->on('group_manager_rules_by_attribute.target_attribute_key', '=', 'group_attribute_definitions.key')
+                    ->on('group_manager_rules_by_attribute.target_attribute_value', '=', 'group_attribute_values.value');
+            })
+            ->whereIn('group_manager_rules_by_attribute.manager_group_id', $userGroupIds)
+            ->pluck('group_attribute_values.group_id')
+            ->toArray();
 
-        return array_values(array_unique(array_merge($byGroup, $byTag, $byAttribute)));
+        return array_values(array_unique(array_filter(array_merge($byGroup, $byTag, $byAttribute), is_string(...))));
     }
 }

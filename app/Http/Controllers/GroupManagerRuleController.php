@@ -9,7 +9,6 @@ use App\Models\GroupAttributeDefinition;
 use App\Models\GroupManagerRuleByAttribute;
 use App\Models\GroupManagerRuleByGroup;
 use App\Models\GroupManagerRuleByTag;
-use App\Services\GroupManagerService;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -17,8 +16,6 @@ use Illuminate\Http\Request;
 
 class GroupManagerRuleController extends Controller
 {
-    public function __construct(private readonly GroupManagerService $service) {}
-
     public function destroyFromOverview(Request $request, string $type, int $rule)
     {
         $this->authorize('manageRules', Group::class);
@@ -29,8 +26,6 @@ class GroupManagerRuleController extends Controller
             'attribute' => GroupManagerRuleByAttribute::query()->findOrFail($rule)->delete(),
             default => abort(404),
         };
-
-        $this->service->incrementCacheVersion();
 
         return back()->with('success', 'Rule removed.');
     }
@@ -91,8 +86,6 @@ class GroupManagerRuleController extends Controller
             'attribute' => $this->storeAttributeRule($request),
         };
 
-        $this->service->incrementCacheVersion();
-
         return back()->with('success', 'Rule added.');
     }
 
@@ -119,8 +112,6 @@ class GroupManagerRuleController extends Controller
             })->delete(),
             default => abort(404),
         };
-
-        $this->service->incrementCacheVersion();
 
         return back()->with('success', 'Rule removed.');
     }

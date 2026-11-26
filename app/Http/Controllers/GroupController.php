@@ -112,8 +112,6 @@ class GroupController extends Controller
             return $g;
         });
 
-        $this->service->incrementCacheVersion();
-
         return to_route('groups.show', $group)->with('success', 'Group created.');
     }
 
@@ -182,8 +180,6 @@ class GroupController extends Controller
             $this->syncAttributeValues($group, $data['attributes'] ?? []);
         });
 
-        $this->service->incrementCacheVersion();
-
         return EditMode::keep(to_route('groups.show', $group)->with('success', 'Group updated.'));
     }
 
@@ -204,7 +200,6 @@ class GroupController extends Controller
         } catch (QueryException) {
             return back()->withErrors(['group' => 'Cannot delete: group still has members.']);
         }
-        $this->service->incrementCacheVersion();
 
         return to_route('groups.index')->with('success', 'Group deleted.');
     }

@@ -1257,7 +1257,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\GroupManagerRuleByAttribute\:\:\$target_attribute_key\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: app/Services/GroupManagerService.php
 
 		-
@@ -1281,7 +1281,7 @@ parameters:
 		-
 			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
 			identifier: empty.notAllowed
-			count: 2
+			count: 1
 			path: app/Services/GroupManagerService.php
 
 		-
@@ -1291,31 +1291,7 @@ parameters:
 			path: app/Services/GroupManagerService.php
 
 		-
-			message: '#^Method App\\Services\\GroupManagerService\:\:manageableGroupIds\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Method App\\Services\\GroupManagerService\:\:resolveManageableGroupIds\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_unique expects an array of values castable to string, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
 			message: '#^Part \$r\-\>target_attribute_key \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Part \$version \(mixed\) of encapsed string cannot be cast to string\.$#'
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: app/Services/GroupManagerService.php
@@ -1594,12 +1570,6 @@ parameters:
 			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
-			path: tests/Feature/Groups/GroupManagerServiceTest.php
-
-		-
-			message: '#^Part \$version \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
 			path: tests/Feature/Groups/GroupManagerServiceTest.php
 
 		-

@@ -14,7 +14,6 @@ use App\Models\GroupTag;
 use App\Services\GroupManagerService;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -115,44 +114,6 @@ class GroupManagerServiceTest extends TestCase
         $targetGroup = Group::factory()->create();
 
         $this->assertTrue($this->service->canManage($admin, $targetGroup));
-    }
-
-    public function test_manageable_group_ids_are_cached(): void
-    {
-        Cache::flush();
-        $manager = User::factory()->create();
-        $managerGroup = Group::factory()->create();
-        $targetGroup = Group::factory()->create();
-        $managerGroup->members()->attach($manager->id, ['created_at' => now()]);
-        GroupManagerRuleByGroup::query()->create([
-            'manager_group_id' => $managerGroup->id,
-            'target_group_id' => $targetGroup->id,
-        ]);
-
-        $version = Cache::get('groups:cache_version', 0);
-        $this->service->manageableGroupIds($manager);
-        $this->assertTrue(Cache::has("user:{$manager->id}:manageable_groups:v{$version}"));
-    }
-
-    public function test_increment_cache_version_invalidates_results(): void
-    {
-        Cache::flush();
-        $manager = User::factory()->create();
-        $managerGroup = Group::factory()->create();
-        $targetGroup = Group::factory()->create();
-        $managerGroup->members()->attach($manager->id, ['created_at' => now()]);
-
-        $ids = $this->service->manageableGroupIds($manager);
-        $this->assertEmpty($ids);
-
-        GroupManagerRuleByGroup::query()->create([
-            'manager_group_id' => $managerGroup->id,
-            'target_group_id' => $targetGroup->id,
-        ]);
-        $this->service->incrementCacheVersion();
-
-        $ids = $this->service->manageableGroupIds($manager);
-        $this->assertContains($targetGroup->id, $ids);
     }
 
     public function test_inherited_membership_grants_management_rights(): void

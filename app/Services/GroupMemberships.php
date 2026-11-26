@@ -19,10 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class GroupMemberships
 {
-    public function __construct(
-        private GroupMembershipResolver $resolver,
-        private GroupManagerService $managers,
-    ) {}
+    public function __construct(private GroupMembershipResolver $resolver) {}
 
     public function add(Group $group, User $member, ?User $addedBy = null): AddOutcome
     {
@@ -31,7 +28,6 @@ final readonly class GroupMemberships
         }
 
         $group->members()->attach($member->id, ['added_by' => $addedBy?->id, 'created_at' => now()]);
-        $this->managers->incrementCacheVersion();
 
         return AddOutcome::Added;
     }
@@ -47,7 +43,6 @@ final readonly class GroupMemberships
         }
 
         $group->members()->detach($member->id);
-        $this->managers->incrementCacheVersion();
 
         return RemoveOutcome::Removed;
     }
@@ -66,12 +61,8 @@ final readonly class GroupMemberships
             'parent_id' => $parent->id,
             'child_id' => $child->id,
         ]);
-        if ($inserted === 0) {
-            return NestOutcome::AlreadyNested;
-        }
-        $this->managers->incrementCacheVersion();
 
-        return NestOutcome::Nested;
+        return $inserted === 0 ? NestOutcome::AlreadyNested : NestOutcome::Nested;
     }
 
     public function unnest(Group $child, Group $parent): UnnestOutcome
@@ -80,11 +71,7 @@ final readonly class GroupMemberships
             ->where('parent_id', $parent->id)
             ->where('child_id', $child->id)
             ->delete();
-        if ($deleted === 0) {
-            return UnnestOutcome::NotNested;
-        }
-        $this->managers->incrementCacheVersion();
 
-        return UnnestOutcome::Unnested;
+        return $deleted === 0 ? UnnestOutcome::NotNested : UnnestOutcome::Unnested;
     }
 }
