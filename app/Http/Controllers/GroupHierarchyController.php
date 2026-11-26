@@ -18,7 +18,7 @@ class GroupHierarchyController extends Controller
     // Make {group} a member of another group (edge: parent = selected, child = {group}).
     public function store(Request $request, Group $group)
     {
-        $this->requireAdmin($request);
+        $this->authorize('nest', $group);
 
         $data = $request->validate([
             'parent_id' => ['required', 'uuid', 'exists:groups,id'],
@@ -46,7 +46,7 @@ class GroupHierarchyController extends Controller
     // Take {group} out of a group it is a member of.
     public function destroy(Request $request, Group $group, string $parent): RedirectResponse
     {
-        $this->requireAdmin($request);
+        $this->authorize('nest', $group);
 
         DB::table('group_hierarchy')
             ->where('parent_id', $parent)
@@ -61,7 +61,7 @@ class GroupHierarchyController extends Controller
     // Add another group as a member of {group} (edge: parent = {group}, child = selected).
     public function storeChild(Request $request, Group $group)
     {
-        $this->requireAdmin($request);
+        $this->authorize('nest', $group);
 
         $data = $request->validate([
             'child_id' => ['required', 'uuid', 'exists:groups,id'],
@@ -90,7 +90,7 @@ class GroupHierarchyController extends Controller
     // Take a member group out of {group}.
     public function destroyChild(Request $request, Group $group, string $child): RedirectResponse
     {
-        $this->requireAdmin($request);
+        $this->authorize('nest', $group);
 
         DB::table('group_hierarchy')
             ->where('parent_id', $group->id)
@@ -129,12 +129,5 @@ class GroupHierarchyController extends Controller
         }
 
         return false;
-    }
-
-    private function requireAdmin(Request $request): void
-    {
-        if (! $request->attributes->get('is_group_admin')) {
-            abort(403);
-        }
     }
 }

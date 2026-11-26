@@ -10,6 +10,8 @@ use App\Services\GroupManagerService;
 use App\Services\GroupMembershipResolver;
 use App\Support\EditMode;
 use App\Support\GroupSearch\GroupQuery;
+use App\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;
@@ -31,14 +33,13 @@ class GroupController extends Controller
      * results can be split into sections by an attribute. Handover holds tens
      * of groups, not thousands.
      */
-    public function index(): Factory|View
+    public function index(Request $request, #[CurrentUser] User $user): Factory|View
     {
-        $request = request();
-        $isAdmin = $request->attributes->get('is_group_admin');
+        $isAdmin = $this->service->isAdmin($user);
 
         $visible = Group::query();
         if (! $isAdmin) {
-            $visible->whereIn('id', $request->attributes->get('manageable_group_ids', []));
+            $visible->whereIn('id', $this->service->manageableGroupIds($user));
         }
         $total = (clone $visible)->count();
 
@@ -85,9 +86,9 @@ class GroupController extends Controller
             ->sortKeysUsing(fn ($a, $b): int => [$a === '', $a] <=> [$b === '', $b]);
     }
 
-    public function create(Request $request): Factory|View
+    public function create(): Factory|View
     {
-        $this->requireAdmin($request);
+        $this->authorize('create', Group::class);
         $definitions = GroupAttributeDefinition::query()->orderBy('key')->get();
 
         return view('groups.create', ['definitions' => $definitions]);
@@ -95,7 +96,7 @@ class GroupController extends Controller
 
     public function store(Request $request)
     {
-        $this->requireAdmin($request);
+        $this->authorize('create', Group::class);
         $data = $this->validateGroup($request);
 
         $group = DB::transaction(function () use ($data) {
@@ -116,15 +117,13 @@ class GroupController extends Controller
         return to_route('groups.show', $group)->with('success', 'Group created.');
     }
 
-    public function show(Request $request, Group $group): Factory|View
+    public function show(Request $request, Group $group, #[CurrentUser] User $user): Factory|View
     {
-        if (! $request->attributes->get('is_group_admin') && ! $this->service->canManage($request->user(), $group)) {
-            abort(403);
-        }
+        $this->authorize('view', $group);
         $group->load('tags', 'attributeValues.definition', 'parents');
         $group->setAttribute('members_count', count($this->resolver->transitiveMembers($group)));
-        $isAdmin = $request->attributes->get('is_group_admin');
-        $grantingRules = $isAdmin ? [] : $this->service->grantingRulesFor($request->user(), $group);
+        // Admins need no reason; a group manager sees the rules that grant access.
+        $grantingRules = $user->can('update', $group) ? [] : $this->service->grantingRulesFor($user, $group);
         $editing = EditMode::isOn($request);
 
         // Groups this one is a member of through its direct parents, each
@@ -148,7 +147,7 @@ class GroupController extends Controller
 
     public function update(Request $request, Group $group)
     {
-        $this->requireAdmin($request);
+        $this->authorize('update', $group);
         $data = $this->validateGroup($request, $group->id);
 
         $oldIsAdmin = $group->is_admin_group;
@@ -188,9 +187,9 @@ class GroupController extends Controller
         return EditMode::keep(to_route('groups.show', $group)->with('success', 'Group updated.'));
     }
 
-    public function destroy(Request $request, Group $group)
+    public function destroy(Group $group)
     {
-        $this->requireAdmin($request);
+        $this->authorize('delete', $group);
 
         // The foreign key blocks this too. Checking first names the clients in the error.
         $clients = $group->requiringClients()->orderBy('name')->pluck('name');
@@ -248,13 +247,6 @@ class GroupController extends Controller
                     ['value' => $value]
                 );
             }
-        }
-    }
-
-    private function requireAdmin(Request $request): void
-    {
-        if (! $request->attributes->get('is_group_admin')) {
-            abort(403);
         }
     }
 }

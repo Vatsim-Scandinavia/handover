@@ -175,12 +175,6 @@ parameters:
 			path: app/Http/Controllers/GroupAttributeDefinitionController.php
 
 		-
-			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
-			identifier: booleanNot.exprNotBoolean
-			count: 1
-			path: app/Http/Controllers/GroupAttributeDefinitionController.php
-
-		-
 			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\GroupAttributeDefinition\>\:\:create\(\) expects array\<string, mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -271,26 +265,8 @@ parameters:
 			path: app/Http/Controllers/GroupController.php
 
 		-
-			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
-			identifier: booleanNot.exprNotBoolean
-			count: 3
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Only booleans are allowed in a ternary operator condition, mixed given\.$#'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
 			message: '#^Only booleans are allowed in a ternary operator condition, string\|null given\.$#'
 			identifier: ternary.condNotBoolean
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
-			identifier: if.condNotBoolean
 			count: 1
 			path: app/Http/Controllers/GroupController.php
 
@@ -302,18 +278,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$key of method App\\Models\\Group\:\:attributeValue\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Services\\GroupManagerService\:\:canManage\(\) expects App\\User, App\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Services\\GroupManagerService\:\:grantingRulesFor\(\) expects App\\User, App\\User\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/GroupController.php
@@ -351,12 +315,6 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\GroupHierarchyController\:\:storeChild\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/GroupHierarchyController.php
-
-		-
-			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
-			identifier: booleanNot.exprNotBoolean
 			count: 1
 			path: app/Http/Controllers/GroupHierarchyController.php
 
@@ -445,12 +403,6 @@ parameters:
 			path: app/Http/Controllers/GroupManagerRuleController.php
 
 		-
-			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
-			identifier: booleanNot.exprNotBoolean
-			count: 1
-			path: app/Http/Controllers/GroupManagerRuleController.php
-
-		-
 			message: '#^Access to an undefined property App\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\User\>\:\:\$first_name\.$#'
 			identifier: property.notFound
 			count: 2
@@ -489,18 +441,6 @@ parameters:
 		-
 			message: '#^Only booleans are allowed in a negated boolean, App\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\User\>\|null given\.$#'
 			identifier: booleanNot.exprNotBoolean
-			count: 1
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
-			identifier: booleanNot.exprNotBoolean
-			count: 2
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Services\\GroupManagerService\:\:canManage\(\) expects App\\User, App\\User\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/GroupMemberController.php
 
@@ -815,24 +755,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Middleware/EnsureUserIsAdmin.php
-
-		-
-			message: '#^Method App\\Http\\Middleware\\ManagesGroups\:\:handle\(\) has parameter \$next with no signature specified for Closure\.$#'
-			identifier: missingType.callable
-			count: 1
-			path: app/Http/Middleware/ManagesGroups.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Services\\GroupManagerService\:\:isAdmin\(\) expects App\\User, App\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Middleware/ManagesGroups.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Services\\GroupManagerService\:\:manageableGroupIds\(\) expects App\\User, App\\User\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Middleware/ManagesGroups.php
 
 		-
 			message: '#^Method App\\Http\\Middleware\\RedirectIfAuthenticated\:\:handle\(\) has parameter \$next with no signature specified for Closure\.$#'
@@ -1325,12 +1247,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/OAuth/SigningKeys/SigningKeyStore.php
-
-		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: app/Policies/GroupPolicy.php
 
 		-
 			message: '#^Parameter \#1 \$name of static method Illuminate\\Support\\Facades\\Auth\:\:guard\(\) expects string\|UnitEnum\|null, mixed given\.$#'

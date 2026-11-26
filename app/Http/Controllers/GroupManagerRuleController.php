@@ -21,7 +21,7 @@ class GroupManagerRuleController extends Controller
 
     public function destroyFromOverview(Request $request, string $type, int $rule)
     {
-        $this->requireAdmin($request);
+        $this->authorize('manageRules', Group::class);
 
         match ($type) {
             'group' => GroupManagerRuleByGroup::query()->findOrFail($rule)->delete(),
@@ -37,8 +37,7 @@ class GroupManagerRuleController extends Controller
 
     public function overview(): Factory|View
     {
-        $request = request();
-        $this->requireAdmin($request);
+        $this->authorize('manageRules', Group::class);
 
         $groupRules = GroupManagerRuleByGroup::with(['managerGroup', 'targetGroup'])->get();
         $tagRules = GroupManagerRuleByTag::with('managerGroup')->get();
@@ -55,13 +54,10 @@ class GroupManagerRuleController extends Controller
         return view('groups.rules-overview', ['rules' => $rules]);
     }
 
-    public function index(): Factory|View
+    public function index(Group $group): Factory|View
     {
-        $request = request();
-        $this->requireAdmin($request);
+        $this->authorize('manageRules', Group::class);
 
-        $slug = $request->route('group');
-        $group = $slug instanceof Group ? $slug : Group::query()->where('slug', $slug)->firstOrFail();
         $group->load('tags', 'attributeValues.definition', 'targetedByGroupRules.managerGroup');
 
         $allGroups = Group::query()->orderBy('name')->get();
@@ -86,7 +82,7 @@ class GroupManagerRuleController extends Controller
 
     public function store(Request $request, Group $group)
     {
-        $this->requireAdmin($request);
+        $this->authorize('manageRules', Group::class);
         $type = $request->validate(['type' => ['required', 'in:group,tag,attribute']])['type'];
 
         match ($type) {
@@ -102,7 +98,7 @@ class GroupManagerRuleController extends Controller
 
     public function destroy(Request $request, Group $group, string $type, int $rule)
     {
-        $this->requireAdmin($request);
+        $this->authorize('manageRules', Group::class);
 
         match ($type) {
             'group' => GroupManagerRuleByGroup::query()->where('id', $rule)
@@ -164,12 +160,5 @@ class GroupManagerRuleController extends Controller
             'target_attribute_key' => $data['target_attribute_key'],
             'target_attribute_value' => $data['target_attribute_value'],
         ]);
-    }
-
-    private function requireAdmin(Request $request): void
-    {
-        if (! $request->attributes->get('is_group_admin')) {
-            abort(403);
-        }
     }
 }

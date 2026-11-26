@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Group;
 use App\Models\GroupAttributeDefinition;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -14,7 +15,7 @@ class GroupAttributeDefinitionController extends Controller
 {
     public function index(): Factory|View
     {
-        $this->requireAdmin(request());
+        $this->authorize('manageAttributes', Group::class);
         $definitions = GroupAttributeDefinition::query()->orderBy('key')->get();
 
         return view('groups.attributes', ['definitions' => $definitions]);
@@ -22,7 +23,7 @@ class GroupAttributeDefinitionController extends Controller
 
     public function store(Request $request)
     {
-        $this->requireAdmin($request);
+        $this->authorize('manageAttributes', Group::class);
         $data = $request->validate([
             'key' => ['required', 'regex:/^[a-z0-9_-]+$/', 'max:32', 'unique:group_attribute_definitions,key'],
             'label' => ['required', 'string', 'max:255'],
@@ -34,7 +35,7 @@ class GroupAttributeDefinitionController extends Controller
 
     public function update(Request $request, GroupAttributeDefinition $definition)
     {
-        $this->requireAdmin($request);
+        $this->authorize('manageAttributes', Group::class);
         $data = $request->validate([
             'label' => ['required', 'string', 'max:255'],
         ]);
@@ -45,7 +46,7 @@ class GroupAttributeDefinitionController extends Controller
 
     public function destroy(Request $request, GroupAttributeDefinition $definition)
     {
-        $this->requireAdmin($request);
+        $this->authorize('manageAttributes', Group::class);
         try {
             $definition->delete();
         } catch (QueryException) {
@@ -53,12 +54,5 @@ class GroupAttributeDefinitionController extends Controller
         }
 
         return to_route('groups.attributes.index')->with('success', 'Attribute definition deleted.');
-    }
-
-    private function requireAdmin(Request $request): void
-    {
-        if (! $request->attributes->get('is_group_admin')) {
-            abort(403);
-        }
     }
 }

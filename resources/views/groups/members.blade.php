@@ -8,6 +8,7 @@
 <div class="card">
     <x-page-header :title="'Members ('.count($memberSources).')'" :crumbs="[['Groups', route('groups.index')], [$group->name, route('groups.show', $group)]]" />
     <div class="card-body">
+        @can('addMember', $group)
         <section class="page-section">
         <h2 class="section-title">Add member</h2>
         <form method="POST" action="{{ route('groups.members.store', $group) }}">
@@ -18,6 +19,7 @@
                 disabled-note="already a member" invalid-hint="Pick someone from the list, or enter a CID." />
         </form>
         </section>
+        @endcan
 
         <section class="page-section">
         <h2 class="section-title">Member groups</h2>
@@ -85,6 +87,7 @@
                             @endforeach
                         </td>
                         <td class="actions">
+                            @can('removeMember', $group)
                             @if($src['direct'])
                             <x-remove-button :action="route('groups.members.destroy', [$group, $member])"
                                 :label="'Remove '.$member->first_name.' '.$member->last_name"

@@ -10,6 +10,7 @@ use App\Http\Controllers\GroupMemberController;
 use App\Http\Controllers\OAuth\LogoutController;
 use App\Http\Controllers\OAuthClientController;
 use App\Http\Middleware\RedirectLogoutPostToGet;
+use App\Models\Group;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,7 +37,7 @@ Route::match(['get', 'post'], 'oauth/logout', LogoutController::class)
 // /logout handles a logout request like /oauth/logout. Without parameters, it asks for confirmation.
 Route::get('/logout', LogoutController::class);
 
-Route::middleware(['auth', 'groups.manage'])->prefix('groups')->name('groups.')->group(function (): void {
+Route::middleware(['auth', 'can:viewAny,'.Group::class])->prefix('groups')->name('groups.')->group(function (): void {
     // Fixed segments first — must come before {group} wildcard
     Route::get('attributes', [GroupAttributeDefinitionController::class, 'index'])->name('attributes.index');
     Route::post('attributes', [GroupAttributeDefinitionController::class, 'store'])->name('attributes.store');

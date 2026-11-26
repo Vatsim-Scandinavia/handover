@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Services\GroupManagerService;
 use App\Services\GroupMembershipResolver;
 use App\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -25,14 +26,9 @@ class GroupMemberController extends Controller
      * group (their members roll up here), with where each membership comes
      * from. Also the group's member groups.
      */
-    public function index(): Factory|View
+    public function index(Request $request, Group $group, #[CurrentUser] User $user): Factory|View
     {
-        $request = request();
-        $slug = $request->route('group');
-        $group = $slug instanceof Group ? $slug : Group::query()->where('slug', $slug)->firstOrFail();
-
-        $this->requireAccess($request, $group);
-        $isAdmin = (bool) $request->attributes->get('is_group_admin');
+        $this->authorize('view', $group);
 
         // userId => enrolment source group ids (this group and/or descendants).
         $sourceMap = $this->resolver->transitiveMembers($group);
@@ -59,7 +55,7 @@ class GroupMemberController extends Controller
         $group->load('children');
         $memberGroupOptions = $isAdmin ? $group->nestingOptions($group->children) : [];
 
-        return view('groups.members', ['group' => $group, 'members' => $members, 'search' => $search, 'memberSources' => $memberSources, 'isAdmin' => $isAdmin, 'memberGroupOptions' => $memberGroupOptions]);
+        return view('groups.members', ['group' => $group, 'members' => $members, 'search' => $search, 'memberSources' => $memberSources, 'memberGroupOptions' => $memberGroupOptions]);
     }
 
     /**
@@ -68,7 +64,7 @@ class GroupMemberController extends Controller
      */
     public function candidates(Request $request, Group $group): JsonResponse
     {
-        $this->requireAccess($request, $group);
+        $this->authorize('addMember', $group);
 
         $term = $request->string('q')->trim()->toString();
         if (mb_strlen($term) < 2) {
@@ -89,11 +85,7 @@ class GroupMemberController extends Controller
 
     public function store(Request $request, Group $group)
     {
-        $this->requireAccess($request, $group);
-
-        if ($group->is_admin_group && ! $request->attributes->get('is_group_admin')) {
-            return back()->withErrors(['member' => 'Only admins can add members to an admin group.']);
-        }
+        $this->authorize('addMember', $group);
 
         $request->validate(['cid' => ['required', 'integer']]);
 
@@ -115,9 +107,9 @@ class GroupMemberController extends Controller
         return back()->with('success', "{$user->first_name} {$user->last_name} added.");
     }
 
-    public function destroy(Request $request, Group $group, User $user)
+    public function destroy(Group $group, User $user)
     {
-        $this->requireAccess($request, $group);
+        $this->authorize('removeMember', $group);
 
         if (! $group->members()->where('user_id', $user->id)->exists()) {
             return back()->with('info', "{$user->first_name} {$user->last_name} is not a member. No action taken.");
@@ -131,12 +123,5 @@ class GroupMemberController extends Controller
         $this->service->incrementCacheVersion();
 
         return back()->with('success', "{$user->first_name} {$user->last_name} removed.");
-    }
-
-    private function requireAccess(Request $request, Group $group): void
-    {
-        if (! $request->attributes->get('is_group_admin') && ! $this->service->canManage($request->user(), $group)) {
-            abort(403);
-        }
     }
 }

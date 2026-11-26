@@ -9,7 +9,6 @@ use App\Http\Middleware\CheckForMaintenanceMode;
 use App\Http\Middleware\Cors;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureUserIsAdmin;
-use App\Http\Middleware\ManagesGroups;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RedirectLogoutPostToGet;
 use App\Http\Middleware\SuspendedUser;
@@ -90,7 +89,6 @@ class Kernel extends HttpKernel
         'throttle' => ThrottleRequests::class,
         'verified' => EnsureEmailIsVerified::class,
         'suspended' => SuspendedUser::class,
-        'groups.manage' => ManagesGroups::class,
         'admin' => EnsureUserIsAdmin::class,
         'cors' => Cors::class,
     ];

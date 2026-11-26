@@ -10,7 +10,7 @@ use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class ManagesGroupsMiddlewareTest extends TestCase
+class GroupManagementAccessTest extends TestCase
 {
     use RefreshDatabase;
 

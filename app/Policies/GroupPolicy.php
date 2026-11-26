@@ -9,28 +9,71 @@ use App\Services\GroupManagerService;
 use App\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
+/**
+ * Who may do what in group management. Admins may do everything. A group
+ * manager may view the groups a manager rule targets and change their
+ * members, except an admin group's.
+ */
 class GroupPolicy
 {
     use HandlesAuthorization;
 
-    public function __construct(private GroupManagerService $service) {}
+    public function __construct(private readonly GroupManagerService $service) {}
 
-    /**
-     * Whether the user may access group management at all — i.e. they are a
-     * system admin, or at least one group is manageable to them via a rule.
-     * Mirrors the App\Http\Middleware\ManagesGroups guard.
-     */
+    /** Whether the user may use group management at all. */
     public function viewAny(User $user): bool
     {
-        return $this->service->isAdmin($user) || ! empty($this->service->manageableGroupIds($user));
+        return $this->service->isAdmin($user) || $this->service->manageableGroupIds($user) !== [];
     }
 
-    /**
-     * Whether the user may manage a specific group (view its detail page,
-     * its members and rules). Admins may manage every group.
-     */
-    public function manage(User $user, Group $group): bool
+    /** Whether the user may see a group, its members and why they manage it. */
+    public function view(User $user, Group $group): bool
     {
         return $this->service->canManage($user, $group);
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->service->isAdmin($user);
+    }
+
+    public function update(User $user, Group $group): bool
+    {
+        return $this->service->isAdmin($user);
+    }
+
+    public function delete(User $user, Group $group): bool
+    {
+        return $this->service->isAdmin($user);
+    }
+
+    public function addMember(User $user, Group $group): bool
+    {
+        if ($group->is_admin_group) {
+            return $this->service->isAdmin($user);
+        }
+
+        return $this->service->canManage($user, $group);
+    }
+
+    public function removeMember(User $user, Group $group): bool
+    {
+        return $this->service->canManage($user, $group);
+    }
+
+    /** Whether the user may nest the group in another or nest others in it. */
+    public function nest(User $user, Group $group): bool
+    {
+        return $this->service->isAdmin($user);
+    }
+
+    public function manageRules(User $user): bool
+    {
+        return $this->service->isAdmin($user);
+    }
+
+    public function manageAttributes(User $user): bool
+    {
+        return $this->service->isAdmin($user);
     }
 }
