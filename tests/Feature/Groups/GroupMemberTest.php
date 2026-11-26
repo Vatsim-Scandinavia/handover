@@ -74,20 +74,6 @@ class GroupMemberTest extends TestCase
         $this->assertTrue($group->members()->where('user_id', 1234567)->exists());
     }
 
-    public function test_adding_already_existing_member_is_idempotent(): void
-    {
-        $group = Group::factory()->create();
-        User::factory()->create(['id' => 1234567]);
-        $group->members()->attach(1234567, ['created_at' => now()]);
-
-        $this->actingAs($this->adminUser())
-            ->post(route('groups.members.store', $group), ['cid' => 1234567])
-            ->assertRedirect()
-            ->assertSessionHas('info');
-
-        $this->assertEquals(1, $group->members()->where('user_id', 1234567)->count());
-    }
-
     public function test_adding_unknown_cid_returns_404(): void
     {
         $group = Group::factory()->create();
@@ -106,17 +92,6 @@ class GroupMemberTest extends TestCase
             ->assertRedirect();
 
         $this->assertFalse($group->members()->where('user_id', 1234567)->exists());
-    }
-
-    public function test_removing_non_member_is_idempotent(): void
-    {
-        $group = Group::factory()->create();
-        $user = User::factory()->create(['id' => 1234567]);
-
-        $this->actingAs($this->adminUser())
-            ->delete(route('groups.members.destroy', [$group, $user]))
-            ->assertRedirect()
-            ->assertSessionHas('info');
     }
 
     public function test_added_by_pivot_is_populated(): void

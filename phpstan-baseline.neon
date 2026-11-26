@@ -295,48 +295,6 @@ parameters:
 			path: app/Http/Controllers/GroupController.php
 
 		-
-			message: '#^Cannot access offset ''child_id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/GroupHierarchyController.php
-
-		-
-			message: '#^Cannot access offset ''parent_id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/GroupHierarchyController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\GroupHierarchyController\:\:store\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/GroupHierarchyController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\GroupHierarchyController\:\:storeChild\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/GroupHierarchyController.php
-
-		-
-			message: '#^Parameter \$childId of method App\\Http\\Controllers\\GroupHierarchyController\:\:wouldCreateCycle\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/GroupHierarchyController.php
-
-		-
-			message: '#^Parameter \$parentId of method App\\Http\\Controllers\\GroupHierarchyController\:\:wouldCreateCycle\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/GroupHierarchyController.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 4
-			path: app/Http/Controllers/GroupHierarchyController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\GroupManagerRuleByAttribute\:\:\$target_attribute_key\.$#'
 			identifier: property.notFound
 			count: 2
@@ -401,54 +359,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/GroupManagerRuleController.php
-
-		-
-			message: '#^Access to an undefined property App\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\User\>\:\:\$first_name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Access to an undefined property App\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\User\>\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Access to an undefined property App\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\User\>\:\:\$last_name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Cannot access property \$id on App\\User\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\GroupMemberController\:\:destroy\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\GroupMemberController\:\:store\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Only booleans are allowed in a negated boolean, App\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\User\>\|null given\.$#'
-			identifier: booleanNot.exprNotBoolean
-			count: 1
-			path: app/Http/Controllers/GroupMemberController.php
-
-		-
-			message: '#^Part \$request\-\>cid \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Http/Controllers/GroupMemberController.php
 
 		-
 			message: '#^Cannot access property \$policy on Laravel\\Passport\\Client\|null\.$#'

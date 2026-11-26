@@ -5,129 +5,77 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Group;
-use App\Services\GroupManagerService;
+use App\Services\GroupMemberships;
+use App\Services\GroupMemberships\NestOutcome;
+use App\Services\GroupMemberships\UnnestOutcome;
 use App\Support\EditMode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class GroupHierarchyController extends Controller
 {
-    public function __construct(private readonly GroupManagerService $service) {}
+    public function __construct(private readonly GroupMemberships $memberships) {}
 
-    // Make {group} a member of another group (edge: parent = selected, child = {group}).
-    public function store(Request $request, Group $group)
+    // Make {group} a member of another group.
+    public function store(Request $request, Group $group): RedirectResponse
     {
         $this->authorize('nest', $group);
+        $request->validate(['parent_id' => ['required', 'uuid', 'exists:groups,id']]);
+        $parent = Group::query()->findOrFail($request->string('parent_id')->toString());
 
-        $data = $request->validate([
-            'parent_id' => ['required', 'uuid', 'exists:groups,id'],
-        ]);
-        $parentId = $data['parent_id'];
-        $parent = Group::query()->whereKey($parentId)->firstOrFail();
-
-        if ($parentId === $group->id) {
-            return back()->withErrors(['parent_id' => "{$group->name} cannot be a member of itself."]);
-        }
-        if ($this->wouldCreateCycle(childId: $group->id, parentId: $parentId)) {
-            return back()->withErrors(['parent_id' => "{$parent->name} is already a member of {$group->name}, directly or through other groups."]);
-        }
-
-        // Idempotent: primary key (parent_id, child_id) makes a duplicate a no-op.
-        DB::table('group_hierarchy')->insertOrIgnore([
-            'parent_id' => $parentId,
-            'child_id' => $group->id,
-        ]);
-        $this->service->incrementCacheVersion();
-
-        return EditMode::keep(back()->with('success', "Added {$group->name} to {$parent->name}."));
+        return EditMode::keep($this->nested($group, $parent, 'parent_id'));
     }
 
     // Take {group} out of a group it is a member of.
-    public function destroy(Request $request, Group $group, string $parent): RedirectResponse
+    public function destroy(Group $group, Group $parent): RedirectResponse
     {
         $this->authorize('nest', $group);
+        $parent = Group::query()->findOrFail($parent);
 
-        DB::table('group_hierarchy')
-            ->where('parent_id', $parent)
-            ->where('child_id', $group->id)
-            ->delete();
-        $this->service->incrementCacheVersion();
-        $name = Group::query()->find($parent)->name ?? 'the group';
+        $outcome = $this->memberships->unnest($group, $parent);
 
-        return EditMode::keep(back()->with('success', "Removed {$group->name} from {$name}."));
+        return EditMode::keep(match ($outcome) {
+            UnnestOutcome::Unnested => back()->with('success', "Removed {$group->name} from {$parent->name}."),
+            UnnestOutcome::NotNested => back()->with('info', "{$group->name} is not a member of {$parent->name}. No action taken."),
+        });
     }
 
-    // Add another group as a member of {group} (edge: parent = {group}, child = selected).
-    public function storeChild(Request $request, Group $group)
+    // Add another group as a member of {group}.
+    public function storeChild(Request $request, Group $group): RedirectResponse
     {
         $this->authorize('nest', $group);
+        $request->validate(['child_id' => ['required', 'uuid', 'exists:groups,id']]);
+        $child = Group::query()->findOrFail($request->string('child_id')->toString());
 
-        $data = $request->validate([
-            'child_id' => ['required', 'uuid', 'exists:groups,id'],
-        ]);
-        $childId = $data['child_id'];
-        $child = Group::query()->whereKey($childId)->firstOrFail();
-
-        if ($childId === $group->id) {
-            return back()->withErrors(['child_id' => "{$group->name} cannot be a member of itself."]);
-        }
-        if ($this->wouldCreateCycle(childId: $childId, parentId: $group->id)) {
-            return back()->withErrors(['child_id' => "{$group->name} is already a member of {$child->name}, directly or through other groups."]);
-        }
-
-        // Idempotent: primary key (parent_id, child_id) makes a duplicate a no-op.
-        DB::table('group_hierarchy')->insertOrIgnore([
-            'parent_id' => $group->id,
-            'child_id' => $childId,
-        ]);
-        $this->service->incrementCacheVersion();
+        $outcome = $this->memberships->nest($child, $group);
 
         // Member groups live on the members page, which has no edit mode to keep.
-        return back()->with('success', "Added {$child->name} to {$group->name}.");
+        return $this->nested($child, $group, 'child_id');
     }
 
     // Take a member group out of {group}.
-    public function destroyChild(Request $request, Group $group, string $child): RedirectResponse
+    public function destroyChild(Group $group, Group $child): RedirectResponse
     {
         $this->authorize('nest', $group);
 
-        DB::table('group_hierarchy')
-            ->where('parent_id', $group->id)
-            ->where('child_id', $child)
-            ->delete();
-        $this->service->incrementCacheVersion();
-        $name = Group::query()->find($child)->name ?? 'the group';
-
-        return back()->with('success', "Removed {$name} from {$group->name}.");
+        return $this->unnested($child, $group);
     }
 
-    /**
-     * Adding edge (parent=P, child=C) closes a cycle iff C is already reachable
-     * going upward (child -> parent) from P. Walk upward from P; if we reach C, reject.
-     */
-    private function wouldCreateCycle(string $childId, string $parentId): bool
+    // Nest $child in $parent and say how it went. Errors go to $field.
+    private function nested(Group $child, Group $parent, string $field): RedirectResponse
     {
-        $parentsOf = [];
-        foreach (DB::table('group_hierarchy')->get(['parent_id', 'child_id']) as $edge) {
-            $parentsOf[$edge->child_id][] = $edge->parent_id;
-        }
+        return match ($this->memberships->nest($child, $parent)) {
+            NestOutcome::IntoItself => back()->withErrors([$field => "{$child->name} cannot be a member of itself."]),
+            NestOutcome::WouldCycle => back()->withErrors([$field => "{$parent->name} is already a member of {$child->name}, directly or through other groups."]),
+            NestOutcome::Nested, NestOutcome::AlreadyNested => back()->with('success', "Added {$child->name} to {$parent->name}."),
+        };
+    }
 
-        $queue = [$parentId];
-        $seen = [$parentId => true];
-        while ($queue !== []) {
-            $node = array_shift($queue);
-            if ($node === $childId) {
-                return true;
-            }
-            foreach ($parentsOf[$node] ?? [] as $up) {
-                if (! isset($seen[$up])) {
-                    $seen[$up] = true;
-                    $queue[] = $up;
-                }
-            }
-        }
-
-        return false;
+    private function unnested(Group $child, Group $parent): RedirectResponse
+    {
+        return match ($this->memberships->unnest($child, $parent)) {
+            UnnestOutcome::Unnested => back()->with('success', "Removed {$child->name} from {$parent->name}."),
+            UnnestOutcome::NotNested => back()->with('info', "{$child->name} is not a member of {$parent->name}. No action taken."),
+        };
     }
 }

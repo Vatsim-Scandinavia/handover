@@ -7,11 +7,15 @@ namespace App\Http\Controllers;
 use App\Models\Group;
 use App\Services\GroupManagerService;
 use App\Services\GroupMembershipResolver;
+use App\Services\GroupMemberships;
+use App\Services\GroupMemberships\AddOutcome;
+use App\Services\GroupMemberships\RemoveOutcome;
 use App\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class GroupMemberController extends Controller
@@ -19,6 +23,7 @@ class GroupMemberController extends Controller
     public function __construct(
         private readonly GroupManagerService $service,
         private readonly GroupMembershipResolver $resolver,
+        private readonly GroupMemberships $memberships,
     ) {}
 
     /**
@@ -83,45 +88,34 @@ class GroupMemberController extends Controller
         ])->values());
     }
 
-    public function store(Request $request, Group $group)
+    public function store(Request $request, Group $group, #[CurrentUser] User $actor): RedirectResponse
     {
         $this->authorize('addMember', $group);
 
         $request->validate(['cid' => ['required', 'integer']]);
 
-        $user = User::query()->find($request->cid);
-        if (! $user) {
-            abort(404, "No user found with CID {$request->cid}.");
+        $cid = $request->integer('cid');
+        $user = User::query()->find($cid);
+        if (! $user instanceof User) {
+            abort(404, "No user found with CID {$cid}.");
         }
+        $name = $user->full_name;
 
-        if ($group->members()->where('user_id', $user->id)->exists()) {
-            return back()->with('info', "{$user->first_name} {$user->last_name} is already a member. No action taken.");
-        }
-
-        $group->members()->attach($user->id, [
-            'added_by' => $request->user()->id,
-            'created_at' => now(),
-        ]);
-        $this->service->incrementCacheVersion();
-
-        return back()->with('success', "{$user->first_name} {$user->last_name} added.");
+        return match ($this->memberships->add($group, $user, addedBy: $actor)) {
+            AddOutcome::Added => back()->with('success', "{$name} added."),
+            AddOutcome::AlreadyMember => back()->with('info', "{$name} is already a member. No action taken."),
+        };
     }
 
-    public function destroy(Group $group, User $user)
+    public function destroy(Group $group, User $user): RedirectResponse
     {
         $this->authorize('removeMember', $group);
+        $name = $user->full_name;
 
-        if (! $group->members()->where('user_id', $user->id)->exists()) {
-            return back()->with('info', "{$user->first_name} {$user->last_name} is not a member. No action taken.");
-        }
-
-        if ($group->is_admin_group && $group->members()->count() === 1) {
-            return back()->withErrors(['member' => 'Cannot remove the last member of an admin group.']);
-        }
-
-        $group->members()->detach($user->id);
-        $this->service->incrementCacheVersion();
-
-        return back()->with('success', "{$user->first_name} {$user->last_name} removed.");
+        return match ($this->memberships->remove($group, $user)) {
+            RemoveOutcome::Removed => back()->with('success', "{$name} removed."),
+            RemoveOutcome::NotMember => back()->with('info', "{$name} is not a member. No action taken."),
+            RemoveOutcome::LastAdminGroupMember => back()->withErrors(['member' => 'Cannot remove the last member of an admin group.']),
+        };
     }
 }

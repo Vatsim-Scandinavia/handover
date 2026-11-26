@@ -147,6 +147,18 @@ class GroupMembershipResolver
     }
 
     /**
+     * Every group $group is a member of, directly or through other groups.
+     *
+     * @return list<string> group ids
+     */
+    public function memberOf(Group $group): array
+    {
+        [$parentsOf] = $this->edges();
+
+        return array_slice($this->reach($group->id, $parentsOf), 1);
+    }
+
+    /**
      * The whole (small) edge set, both ways: [child_id => parent ids,
      * parent_id => child ids].
      *
