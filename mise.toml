@@ -4,7 +4,7 @@ _.nix = true
 
 [tools]
 # Python package manager for the documentation in docs/
-pdm = "2.29.7"
+pdm = "2.29.8"
 
 [settings]
 env_cache = true
