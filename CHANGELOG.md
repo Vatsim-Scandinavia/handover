@@ -1,5 +1,33 @@
 # Changelog
 
+## [4.0.0-rc.1](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-beta.8...v4.0.0-rc.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* only admins remove members of an admin group ([9f075d2](https://github.com/Vatsim-Scandinavia/handover/commit/9f075d21ac89e0905f90f425d9fd7a0c3a95e823))
+
+
+### Performance Improvements
+
+* drop the manageable groups cache ([6d3c6c1](https://github.com/Vatsim-Scandinavia/handover/commit/6d3c6c17d0df4c38bcc2015f43c01febb19e2898))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @vitejs/plugin-vue to v6.1.1 ([#270](https://github.com/Vatsim-Scandinavia/handover/issues/270)) ([e97cbe5](https://github.com/Vatsim-Scandinavia/handover/commit/e97cbe5e59f78056154b0229c91c2b732cb6a6e2))
+* **deps:** update dependency alpinejs to v3.17.6 ([#269](https://github.com/Vatsim-Scandinavia/handover/issues/269)) ([c5113eb](https://github.com/Vatsim-Scandinavia/handover/commit/c5113eb3a188f25b9eba7114621899454cae577d))
+* **deps:** update dependency axios to v1.22.0 ([#274](https://github.com/Vatsim-Scandinavia/handover/issues/274)) ([0b15fb9](https://github.com/Vatsim-Scandinavia/handover/commit/0b15fb9047bcef56f2424ca990f224a51a15d22a))
+* **deps:** update dependency laravel/boost to v2.11.1 ([#271](https://github.com/Vatsim-Scandinavia/handover/issues/271)) ([ad665ca](https://github.com/Vatsim-Scandinavia/handover/commit/ad665cae6d44f7095e244caa2a4ab016522ca609))
+* **deps:** update dependency laravel/framework to v13.44.1 ([#262](https://github.com/Vatsim-Scandinavia/handover/issues/262)) ([9367ca7](https://github.com/Vatsim-Scandinavia/handover/commit/9367ca7ac899ff7218ad1a17512afe741df4159e))
+* **deps:** update dependency laravel/framework to v13.45.0 ([#272](https://github.com/Vatsim-Scandinavia/handover/issues/272)) ([5c7343a](https://github.com/Vatsim-Scandinavia/handover/commit/5c7343aeb0c73660f36897156834e56c0de8b0d2))
+* **deps:** update dependency pdm to v2.29.8 ([#266](https://github.com/Vatsim-Scandinavia/handover/issues/266)) ([09bf984](https://github.com/Vatsim-Scandinavia/handover/commit/09bf9848668a060953b36a401206d1859951b385))
+* **deps:** update dependency vite to v8.4.0 ([#264](https://github.com/Vatsim-Scandinavia/handover/issues/264)) ([cc68d43](https://github.com/Vatsim-Scandinavia/handover/commit/cc68d437395c53673769f552406956b029a95775))
+* **deps:** update dependency vite to v8.4.1 ([#273](https://github.com/Vatsim-Scandinavia/handover/issues/273)) ([b03de7e](https://github.com/Vatsim-Scandinavia/handover/commit/b03de7ef834ffea4cf78b1a376ee940c23683488))
+* **deps:** update mlocati/php-extension-installer docker tag to v2.13.4 ([#252](https://github.com/Vatsim-Scandinavia/handover/issues/252)) ([34151e4](https://github.com/Vatsim-Scandinavia/handover/commit/34151e4947827ef43047cbe82b0e73574a902d3c))
+* **deps:** update node.js to v26.14.0 ([#268](https://github.com/Vatsim-Scandinavia/handover/issues/268)) ([c6a69af](https://github.com/Vatsim-Scandinavia/handover/commit/c6a69af08ce4b1463f5b8e51ef1ee512858ef91b))
+* **release:** switch to rc channel ([#267](https://github.com/Vatsim-Scandinavia/handover/issues/267)) ([8f6eee3](https://github.com/Vatsim-Scandinavia/handover/commit/8f6eee3d5f91d1bbe0502830942ccacba06382a2))
+
 ## [4.0.0-beta.8](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-beta.7...v4.0.0-beta.8) (2026-11-25)
 
 
