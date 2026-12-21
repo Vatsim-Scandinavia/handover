@@ -28,9 +28,7 @@ class GroupManagerService
     /** @var array<int, list<string>> user id => manageable group ids */
     private array $manageable = [];
 
-    public function __construct(
-        private readonly GroupMembershipResolver $resolver = new GroupMembershipResolver
-    ) {}
+    public function __construct(private readonly GroupMembershipResolver $resolver) {}
 
     public function isAdmin(User $user): bool
     {

@@ -12,6 +12,7 @@ use App\Models\GroupManagerRuleByGroup;
 use App\Models\GroupManagerRuleByTag;
 use App\Models\GroupTag;
 use App\Services\GroupManagerService;
+use App\Services\GroupMembershipResolver;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class GroupManagerServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new GroupManagerService;
+        $this->service = new GroupManagerService(new GroupMembershipResolver);
     }
 
     public function test_admin_user_is_detected(): void
