@@ -102,6 +102,39 @@ class GroupCrudTest extends TestCase
             ]);
     }
 
+    public function test_cannot_demote_the_last_staffed_admin_group_when_another_admin_group_is_empty(): void
+    {
+        $admin = $this->adminUser();
+        $staffed = $admin->groups()->firstOrFail();
+        Group::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->patch(route('groups.update', $staffed), [
+                'slug' => $staffed->slug,
+                'name' => $staffed->name,
+                'is_admin_group' => false,
+            ])
+            ->assertSessionHasErrors('is_admin_group');
+
+        $this->assertTrue($staffed->refresh()->is_admin_group);
+    }
+
+    public function test_can_demote_an_admin_group_when_another_admin_group_has_members(): void
+    {
+        $admin = $this->adminUser();
+        $other = $this->adminUser()->groups()->firstOrFail();
+
+        $this->actingAs($admin)
+            ->patch(route('groups.update', $other), [
+                'slug' => $other->slug,
+                'name' => $other->name,
+                'is_admin_group' => false,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($other->refresh()->is_admin_group);
+    }
+
     public function test_cannot_delete_group_with_members(): void
     {
         $group = Group::factory()->create();
@@ -113,6 +146,29 @@ class GroupCrudTest extends TestCase
             ->assertSessionHasErrors();
 
         $this->assertDatabaseHas('groups', ['id' => $group->id]);
+    }
+
+    public function test_cannot_delete_an_admin_group_with_members(): void
+    {
+        $admin = $this->adminUser();
+        $group = $admin->groups()->firstOrFail();
+
+        $this->actingAs($admin)
+            ->delete(route('groups.destroy', $group))
+            ->assertSessionHasErrors();
+
+        $this->assertDatabaseHas('groups', ['id' => $group->id]);
+    }
+
+    public function test_can_delete_an_empty_admin_group(): void
+    {
+        $group = Group::factory()->admin()->create();
+
+        $this->actingAs($this->adminUser())
+            ->delete(route('groups.destroy', $group))
+            ->assertRedirect(route('groups.index'));
+
+        $this->assertDatabaseMissing('groups', ['id' => $group->id]);
     }
 
     public function test_admin_can_delete_empty_group(): void

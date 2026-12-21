@@ -143,9 +143,10 @@ class GroupController extends Controller
         $newIsAdmin = (bool) ($data['is_admin_group'] ?? false);
 
         if ($oldIsAdmin && ! $newIsAdmin) {
-            $hasOtherAdminGroup = Group::query()->where('is_admin_group', true)->where('id', '!=', $group->id)->exists();
-            if (! $hasOtherAdminGroup) {
-                return back()->withErrors(['is_admin_group' => 'Cannot demote the only admin group.']);
+            // An empty admin group makes no one an admin, so it does not count.
+            $hasOtherAdmins = Group::query()->where('is_admin_group', true)->whereKeyNot($group->id)->has('members')->exists();
+            if (! $hasOtherAdmins) {
+                return back()->withErrors(['is_admin_group' => 'Cannot demote: no other admin group has members, so Handover would have no admins.']);
             }
         }
 
