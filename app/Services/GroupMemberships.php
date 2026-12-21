@@ -10,6 +10,7 @@ use App\Services\GroupMemberships\NestOutcome;
 use App\Services\GroupMemberships\RemoveOutcome;
 use App\Services\GroupMemberships\UnnestOutcome;
 use App\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,19 +33,29 @@ final readonly class GroupMemberships
         return AddOutcome::Added;
     }
 
-    /** An admin group always keeps one member, so someone can still manage Handover. */
+    /** Handover always keeps at least one admin, so someone can still manage it. */
     public function remove(Group $group, User $member): RemoveOutcome
     {
         if (! $group->members()->whereKey($member->id)->exists()) {
             return RemoveOutcome::NotMember;
         }
-        if ($group->is_admin_group && $group->members()->count() === 1) {
-            return RemoveOutcome::LastAdminGroupMember;
+        if ($group->is_admin_group && ! $this->adminRemainsWithout($group, $member)) {
+            return RemoveOutcome::LastAdmin;
         }
 
         $group->members()->detach($member->id);
 
         return RemoveOutcome::Removed;
+    }
+
+    /** Whether some direct membership of an admin group is left once $member leaves $group. */
+    private function adminRemainsWithout(Group $group, User $member): bool
+    {
+        return DB::table('group_user')
+            ->join('groups', 'groups.id', '=', 'group_user.group_id')
+            ->where('groups.is_admin_group', true)
+            ->where(fn (Builder $q) => $q->where('group_user.group_id', '!=', $group->id)->orWhere('group_user.user_id', '!=', $member->id))
+            ->exists();
     }
 
     /** Make $child a member of $parent. Nesting stays free of cycles. */

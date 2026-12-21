@@ -107,7 +107,19 @@ class GroupMemberTest extends TestCase
         $this->assertEquals($admin->id, $pivot->added_by);
     }
 
-    public function test_cannot_remove_last_member_of_admin_group(): void
+    public function test_the_last_admin_cannot_remove_themselves(): void
+    {
+        $admin = $this->adminUser();
+        $adminGroup = $admin->groups()->firstOrFail();
+
+        $this->actingAs($admin)
+            ->delete(route('groups.members.destroy', [$adminGroup, $admin]))
+            ->assertSessionHasErrors('member');
+
+        $this->assertTrue($adminGroup->members()->where('user_id', $admin->id)->exists());
+    }
+
+    public function test_can_empty_an_admin_group_while_another_admin_group_has_members(): void
     {
         $adminGroup = Group::factory()->admin()->create();
         $user = User::factory()->create();
@@ -115,9 +127,9 @@ class GroupMemberTest extends TestCase
 
         $this->actingAs($this->adminUser())
             ->delete(route('groups.members.destroy', [$adminGroup, $user]))
-            ->assertSessionHasErrors('member');
+            ->assertSessionHasNoErrors();
 
-        $this->assertTrue($adminGroup->members()->where('user_id', $user->id)->exists());
+        $this->assertFalse($adminGroup->members()->where('user_id', $user->id)->exists());
     }
 
     public function test_member_search_by_name(): void

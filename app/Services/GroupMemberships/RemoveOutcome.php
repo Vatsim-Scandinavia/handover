@@ -8,5 +8,5 @@ enum RemoveOutcome
 {
     case Removed;
     case NotMember;
-    case LastAdminGroupMember;
+    case LastAdmin;
 }

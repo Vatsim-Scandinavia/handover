@@ -113,7 +113,7 @@ class GroupMemberController extends Controller
         return match ($this->memberships->remove($group, $user)) {
             RemoveOutcome::Removed => back()->with('success', "{$name} removed."),
             RemoveOutcome::NotMember => back()->with('info', "{$name} is not a member. No action taken."),
-            RemoveOutcome::LastAdminGroupMember => back()->withErrors(['member' => 'Cannot remove the last member of an admin group.']),
+            RemoveOutcome::LastAdmin => back()->withErrors(['member' => "Cannot remove {$name}: Handover would have no admins."]),
         };
     }
 }

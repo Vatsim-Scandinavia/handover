@@ -67,7 +67,7 @@ class GroupMembershipsTest extends TestCase
         $this->assertSame(RemoveOutcome::NotMember, $this->memberships()->remove($group, User::factory()->create()));
     }
 
-    public function test_an_admin_group_keeps_its_last_member(): void
+    public function test_the_last_admin_cannot_be_removed(): void
     {
         $admins = Group::factory()->admin()->create();
         $first = User::factory()->create();
@@ -76,8 +76,44 @@ class GroupMembershipsTest extends TestCase
         $this->memberships()->add($admins, $second);
 
         $this->assertSame(RemoveOutcome::Removed, $this->memberships()->remove($admins, $first));
-        $this->assertSame(RemoveOutcome::LastAdminGroupMember, $this->memberships()->remove($admins, $second));
+        $this->assertSame(RemoveOutcome::LastAdmin, $this->memberships()->remove($admins, $second));
         $this->assertTrue($admins->members()->whereKey($second->id)->exists());
+    }
+
+    public function test_an_admin_group_may_lose_its_last_member_while_another_admin_group_has_one(): void
+    {
+        $emptied = Group::factory()->admin()->create();
+        $other = Group::factory()->admin()->create();
+        $leaving = User::factory()->create();
+        $this->memberships()->add($emptied, $leaving);
+        $this->memberships()->add($other, User::factory()->create());
+
+        $this->assertSame(RemoveOutcome::Removed, $this->memberships()->remove($emptied, $leaving));
+        $this->assertSame(0, $emptied->members()->count());
+    }
+
+    public function test_an_admin_in_two_admin_groups_stays_an_admin_until_removed_from_both(): void
+    {
+        $first = Group::factory()->admin()->create();
+        $second = Group::factory()->admin()->create();
+        $admin = User::factory()->create();
+        $this->memberships()->add($first, $admin);
+        $this->memberships()->add($second, $admin);
+
+        $this->assertSame(RemoveOutcome::Removed, $this->memberships()->remove($first, $admin));
+        $this->assertSame(RemoveOutcome::LastAdmin, $this->memberships()->remove($second, $admin));
+    }
+
+    public function test_an_admin_group_member_who_is_only_nested_does_not_count_as_an_admin(): void
+    {
+        $admins = Group::factory()->admin()->create();
+        $nested = Group::factory()->create();
+        $this->memberships()->nest($nested, $admins);
+        $this->memberships()->add($nested, User::factory()->create());
+        $last = User::factory()->create();
+        $this->memberships()->add($admins, $last);
+
+        $this->assertSame(RemoveOutcome::LastAdmin, $this->memberships()->remove($admins, $last));
     }
 
     public function test_nest_makes_a_group_a_member_of_another(): void
