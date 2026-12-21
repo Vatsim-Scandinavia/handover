@@ -2,7 +2,8 @@
 
 Handover works like VATSIM Connect.
 A service that supports VATSIM Connect can use Handover by changing the URLs, the client ID and the secret.
-A service that supports OpenID Connect can use Handover's discovery, ID token and UserInfo endpoint instead. See [OpenID Connect](oidc.md).
+For a new service, use [OpenID Connect](oidc.md) if the service supports it.
+To move an existing service, see [moving from the user API](oidc.md#moving-from-the-user-api).
 
 ## OAuth credentials
 
@@ -22,7 +23,7 @@ The callback URL of the service must exactly match one of the client's redirect 
 
 ## Scopes
 
-Request the scopes the service needs, separated by spaces.
+Request the scopes the service needs by name, separated by spaces.
 The service may request only the scopes its client allows.
 A request for any other scope fails with the `invalid_scope` error.
 A refresh fails the same way if an administrator removes a scope that the token holds.

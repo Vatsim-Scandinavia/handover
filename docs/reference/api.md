@@ -2,6 +2,7 @@
 
 Clients fetch the logged-in member's data from one endpoint, available at two paths.
 The response has the same shape as VATSIM Connect's, plus an optional `groups` array.
+New services should use [OpenID Connect](../integrations/oidc.md) if they support it.
 
 ## Request
 
@@ -30,7 +31,7 @@ Accept: application/json
     },
     "vatsim": {
       "rating": { "id": 3, "short": "S2", "long": "Tower Controller" },
-      "pilotrating": { "id": 0, "short": "P0", "long": "No Pilot Rating" },
+      "pilotrating": { "id": "0", "short": "P0", "long": "No Pilot Rating" },
       "region": { "id": "EMEA", "name": "N/A" },
       "division": { "id": "EUD", "name": "N/A" },
       "subdivision": { "id": "SCA", "name": "N/A" }

@@ -88,6 +88,30 @@ Administrators can rename a group at any time, but its ID stays the same.
 When the client is granted `groups`, the access token also carries a `groups` claim with the group IDs.
 Handover sets the list when it issues the token, so it can be up to one hour out of date.
 
+## Moving from the user API
+
+A service can move from the [user API](../reference/api.md), which follows VATSIM Connect, in two steps:
+
+1. Tick `openid` and `profile` in the client's [allowed scopes](../concepts/oauth-clients.md#allowed-scopes), and request `openid profile` instead of `full_name`. The user API returns the same name fields for `profile`, so nothing else changes.
+2. Read the member's data from the ID token or the UserInfo endpoint instead of the user API.
+
+| User API field | Scope | Claim |
+| -------------- | ----- | ----- |
+| `cid` | `openid` | `sub`, as a string |
+| `personal.name_first` | `profile` | `given_name` |
+| `personal.name_last` | `profile` | `family_name` |
+| `personal.name_full` | `profile` | `name` |
+| `personal.name_full_cid` | `profile` | none, join `name` and `sub` |
+| `personal.email` | `email` | `email` |
+| `personal.country.id` | `country` | `country` |
+| `vatsim.rating` | `vatsim_details` | `vatsim.rating` |
+| `vatsim.pilotrating` | `vatsim_details` | `vatsim.pilot_rating`, with `id` as a number |
+| `vatsim.region.id`, `division.id`, `subdivision.id` | `vatsim_details` | `vatsim.region.id`, `division.id`, `subdivision.id` |
+| `groups` | `groups` | `group_details`, from UserInfo only. `groups` holds the IDs. |
+| `oauth.token_valid` | none | none, Handover rejects an invalid token |
+
+The user API returns `null` for a missing value. OpenID Connect leaves the claim out.
+
 ## ID token
 
 The token endpoint returns an `id_token` next to the access token when the sign-in grants `openid`.
