@@ -7,8 +7,7 @@ namespace App\Providers;
 use App\Models\Group;
 use App\Models\Passport\Client;
 use App\Policies\GroupPolicy;
-use App\Services\GroupManagerService;
-use App\User;
+use App\Services\Admins;
 use Carbon\CarbonInterval;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Routing\ResponseFactory;
@@ -77,7 +76,7 @@ class AuthServiceProvider extends ServiceProvider
                 : null
         );
 
-        Gate::define('manage-oauth-clients', fn (User $user): bool => $this->app->make(GroupManagerService::class)->isAdmin($user));
+        Gate::define('manage-oauth-clients', [Admins::class, 'isAdmin']);
 
         $this->registerPolicies();
     }

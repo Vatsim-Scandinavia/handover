@@ -15,29 +15,25 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Who is an admin and which groups each group manager may manage. One
- * instance lives for one request and remembers its answers, because the
- * policy asks the same questions many times per page.
+ * Which groups each group manager may manage. Admins may manage every group;
+ * who is an admin is Admins' job. One instance lives for one request and
+ * remembers its answers, because the policy asks the same questions many
+ * times per page.
  */
 #[Scoped]
 class GroupManagerService
 {
-    /** @var array<int, bool> user id => is admin */
-    private array $admins = [];
-
     /** @var array<int, list<string>> user id => manageable group ids */
     private array $manageable = [];
 
-    public function __construct(private readonly GroupMembershipResolver $resolver) {}
-
-    public function isAdmin(User $user): bool
-    {
-        return $this->admins[$user->id] ??= $user->groups()->where('is_admin_group', true)->exists();
-    }
+    public function __construct(
+        private readonly GroupMembershipResolver $resolver,
+        private readonly Admins $admins,
+    ) {}
 
     public function canManage(User $user, Group $group): bool
     {
-        if ($this->isAdmin($user)) {
+        if ($this->admins->isAdmin($user)) {
             return true;
         }
 
@@ -53,7 +49,7 @@ class GroupManagerService
     public function visibleGroups(User $user): Builder
     {
         $query = Group::query();
-        if (! $this->isAdmin($user)) {
+        if (! $this->admins->isAdmin($user)) {
             $query->whereIn('id', $this->manageableGroupIds($user));
         }
 

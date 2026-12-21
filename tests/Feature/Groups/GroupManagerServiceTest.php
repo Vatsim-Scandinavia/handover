@@ -11,6 +11,7 @@ use App\Models\GroupManagerRuleByAttribute;
 use App\Models\GroupManagerRuleByGroup;
 use App\Models\GroupManagerRuleByTag;
 use App\Models\GroupTag;
+use App\Services\Admins;
 use App\Services\GroupManagerService;
 use App\Services\GroupMembershipResolver;
 use App\User;
@@ -27,23 +28,7 @@ class GroupManagerServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new GroupManagerService(new GroupMembershipResolver);
-    }
-
-    public function test_admin_user_is_detected(): void
-    {
-        $admin = User::factory()->create();
-        $adminGroup = Group::factory()->admin()->create();
-        $adminGroup->members()->attach($admin->id, ['created_at' => now()]);
-
-        $this->assertTrue($this->service->isAdmin($admin));
-    }
-
-    public function test_non_admin_user_is_not_detected_as_admin(): void
-    {
-        $user = User::factory()->create();
-        Group::factory()->create(); // non-admin group, user not a member
-        $this->assertFalse($this->service->isAdmin($user));
+        $this->service = new GroupManagerService(new GroupMembershipResolver, new Admins);
     }
 
     public function test_can_manage_via_specific_group_rule(): void
@@ -158,22 +143,6 @@ class GroupManagerServiceTest extends TestCase
         $rules = $this->service->grantingRulesFor($user, $targetGroup);
         $this->assertStringContainsString('vACC Directors', $rules[0]);
         $this->assertStringContainsString('inherited via "vACC Norway"', $rules[0]);
-    }
-
-    public function test_nesting_under_admin_group_does_not_grant_admin(): void
-    {
-        $user = User::factory()->create();
-        $childGroup = Group::factory()->create();
-        $adminGroup = Group::factory()->admin()->create();
-
-        DB::table('group_hierarchy')->insert([
-            'parent_id' => $adminGroup->id,
-            'child_id' => $childGroup->id,
-        ]);
-        $childGroup->members()->attach($user->id, ['created_at' => now()]);
-
-        // Effective membership includes the admin group, but isAdmin stays direct-only.
-        $this->assertFalse($this->service->isAdmin($user));
     }
 
     public function test_rule_target_does_not_expand_to_nested_children(): void

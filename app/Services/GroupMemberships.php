@@ -10,7 +10,6 @@ use App\Services\GroupMemberships\NestOutcome;
 use App\Services\GroupMemberships\RemoveOutcome;
 use App\Services\GroupMemberships\UnnestOutcome;
 use App\User;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,7 +19,10 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class GroupMemberships
 {
-    public function __construct(private GroupMembershipResolver $resolver) {}
+    public function __construct(
+        private GroupMembershipResolver $resolver,
+        private Admins $admins,
+    ) {}
 
     public function add(Group $group, User $member, ?User $addedBy = null): AddOutcome
     {
@@ -39,23 +41,13 @@ final readonly class GroupMemberships
         if (! $group->members()->whereKey($member->id)->exists()) {
             return RemoveOutcome::NotMember;
         }
-        if ($group->is_admin_group && ! $this->adminRemainsWithout($group, $member)) {
+        if (! $this->admins->remainAfterRemoving($group, $member)) {
             return RemoveOutcome::LastAdmin;
         }
 
         $group->members()->detach($member->id);
 
         return RemoveOutcome::Removed;
-    }
-
-    /** Whether some direct membership of an admin group is left once $member leaves $group. */
-    private function adminRemainsWithout(Group $group, User $member): bool
-    {
-        return DB::table('group_user')
-            ->join('groups', 'groups.id', '=', 'group_user.group_id')
-            ->where('groups.is_admin_group', true)
-            ->where(fn (Builder $q) => $q->where('group_user.group_id', '!=', $group->id)->orWhere('group_user.user_id', '!=', $member->id))
-            ->exists();
     }
 
     /** Make $child a member of $parent. Nesting stays free of cycles. */

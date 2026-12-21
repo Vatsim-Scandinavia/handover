@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use App\Services\Admins;
 use App\Services\GroupManagerService;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Testing\TestResponse;
@@ -26,8 +27,8 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Each request gets a fresh GroupManagerService, as it does under PHP-FPM,
-     * so its per-request memo can't leak between test requests. Other scoped
+     * Each request gets a fresh Admins and GroupManagerService, as it does under
+     * PHP-FPM, so their per-request memos can't leak between test requests. Other scoped
      * bindings, such as the temporary signing keys, stay as the test set them.
      *
      * @param  array<mixed>  $parameters
@@ -38,6 +39,7 @@ abstract class TestCase extends BaseTestCase
      */
     public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
     {
+        $this->app->forgetInstance(Admins::class);
         $this->app->forgetInstance(GroupManagerService::class);
 
         return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);

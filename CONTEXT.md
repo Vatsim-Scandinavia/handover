@@ -18,6 +18,10 @@ _Avoid_: group name, group identifier
 Every group a member belongs to, directly or through a group below it in the hierarchy. It is what relying parties see and what required groups check.
 _Avoid_: all groups, inherited groups
 
+**Admin**:
+A direct member of an admin group. May do everything in Handover. Handover always has at least one admin, so it blocks any change that would leave none.
+_Avoid_: superuser, system administrator
+
 **Admin group**:
 A group whose direct members are Handover admins. Being a member only through a nested group does not make anyone an admin. Only admins may change an admin group's members.
 _Avoid_: system administrators, admin role

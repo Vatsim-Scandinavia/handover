@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Group;
 use App\Models\GroupAttributeDefinition;
+use App\Services\Admins;
 use App\Services\GroupManagerService;
 use App\Services\GroupMembershipResolver;
 use App\Support\EditMode;
@@ -26,6 +27,7 @@ class GroupController extends Controller
     public function __construct(
         private readonly GroupManagerService $service,
         private readonly GroupMembershipResolver $resolver,
+        private readonly Admins $admins,
     ) {}
 
     /**
@@ -142,12 +144,8 @@ class GroupController extends Controller
         $oldIsAdmin = $group->is_admin_group;
         $newIsAdmin = (bool) ($data['is_admin_group'] ?? false);
 
-        if ($oldIsAdmin && ! $newIsAdmin) {
-            // An empty admin group makes no one an admin, so it does not count.
-            $hasOtherAdmins = Group::query()->where('is_admin_group', true)->whereKeyNot($group->id)->has('members')->exists();
-            if (! $hasOtherAdmins) {
-                return back()->withErrors(['is_admin_group' => 'Cannot demote: no other admin group has members, so Handover would have no admins.']);
-            }
+        if (! $newIsAdmin && ! $this->admins->remainAfterDemoting($group)) {
+            return back()->withErrors(['is_admin_group' => 'Cannot demote: no other admin group has members, so Handover would have no admins.']);
         }
 
         DB::transaction(function () use ($data, $group, $oldIsAdmin, $newIsAdmin, $request): void {

@@ -661,7 +661,7 @@ parameters:
 			path: app/Http/Middleware/EnsureUserIsAdmin.php
 
 		-
-			message: '#^Parameter \#1 \$user of method App\\Services\\GroupManagerService\:\:isAdmin\(\) expects App\\User, App\\User\|null given\.$#'
+			message: '#^Parameter \#1 \$user of method App\\Services\\Admins\:\:isAdmin\(\) expects App\\User, App\\User\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Middleware/EnsureUserIsAdmin.php
