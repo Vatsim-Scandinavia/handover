@@ -36,7 +36,7 @@ For details, see [allowed scopes](../concepts/oauth-clients.md#allowed-scopes).
 | `country` | Country |
 | `groups` | The groups the member belongs to |
 | `openid` | Sign in with [OpenID Connect](oidc.md). The user API ignores it. |
-| `profile` | First and last name, as [OpenID Connect](oidc.md#scopes-and-claims) claims. The user API ignores it. |
+| `profile` | First and last name, as [OpenID Connect](oidc.md#scopes-and-claims) claims and in the user API |
 
 If the service requests no scopes, the request fails with the `invalid_scope` error.
 Some older clients are an exception, see [allowed scopes](../concepts/oauth-clients.md#allowed-scopes).

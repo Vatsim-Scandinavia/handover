@@ -146,14 +146,14 @@ class OidcSignInTest extends TestCase
         $this->assertArrayNotHasKey('groups', $this->jwtPayload($withoutGroups));
     }
 
-    public function test_the_user_api_ignores_the_oidc_scopes(): void
+    public function test_the_user_api_ignores_the_openid_scope(): void
     {
         $user = User::factory()->create();
         $client = $this->oidcClient();
         $client->policy->update(['single_session' => false]);
 
         $plain = $this->signIn($user, $client, ['scope' => 'email'])['access_token'];
-        $oidc = $this->signIn($user, $client, ['scope' => 'openid profile email'])['access_token'];
+        $oidc = $this->signIn($user, $client, ['scope' => 'openid email'])['access_token'];
 
         $this->assertSame($this->bearerJson('GET', '/api/user', $plain)->assertOk()->json(), $this->bearerJson('GET', '/api/user', $oidc)->assertOk()->json());
     }

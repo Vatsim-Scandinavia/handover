@@ -51,7 +51,7 @@ A field is `null` when the token lacks the [scope](../integrations/clients.md#sc
 | Field | Scope |
 | ----- | ----- |
 | `cid` | none, always set |
-| `personal.name_first`, `name_last`, `name_full`, `name_full_cid` | `full_name` |
+| `personal.name_first`, `name_last`, `name_full`, `name_full_cid` | `full_name` or `profile` |
 | `personal.email` | `email` |
 | `personal.country.id` | `country` |
 | `vatsim.rating`, `pilotrating`, `region.id`, `division.id`, `subdivision.id` | `vatsim_details` |

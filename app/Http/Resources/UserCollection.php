@@ -24,19 +24,21 @@ class UserCollection extends JsonResource
      */
     public function toArray($request)
     {
+        // profile is OpenID Connect's counterpart of full_name. See docs/adr/0004-scope-model.md.
+        $showName = $this->tokenCan('full_name') || $this->tokenCan('profile');
 
         return [
 
             'cid' => $this->id,
 
             'personal' => [
-                'name_first' => ($this->tokenCan('full_name')) ? $this->first_name : null,
+                'name_first' => $showName ? $this->first_name : null,
 
-                'name_last' => ($this->tokenCan('full_name')) ? $this->last_name : null,
+                'name_last' => $showName ? $this->last_name : null,
 
-                'name_full' => ($this->tokenCan('full_name')) ? $this->full_name : null,
+                'name_full' => $showName ? $this->full_name : null,
 
-                'name_full_cid' => ($this->tokenCan('full_name')) ? "{$this->full_name} ({$this->id})" : null,
+                'name_full_cid' => $showName ? "{$this->full_name} ({$this->id})" : null,
 
                 'email' => ($this->tokenCan('email')) ? $this->email : null,
 
