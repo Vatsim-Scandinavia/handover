@@ -205,24 +205,6 @@ parameters:
 			path: app/Http/Controllers/GroupController.php
 
 		-
-			message: '#^Call to function array_filter\(\) requires parameter \#2 to be passed to avoid loose comparison semantics\.$#'
-			identifier: arrayFilter.strict
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Cannot access property \$id on App\\User\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Dead catch \- Illuminate\\Database\\QueryException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\GroupController\:\:destroy\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -235,32 +217,8 @@ parameters:
 			path: app/Http/Controllers/GroupController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\GroupController\:\:syncAttributeValues\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\GroupController\:\:syncTags\(\) has parameter \$tags with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\GroupController\:\:update\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\GroupController\:\:validateGroup\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\GroupController\:\:validateGroup\(\) should return array but returns mixed\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/GroupController.php
 
@@ -271,27 +229,9 @@ parameters:
 			path: app/Http/Controllers/GroupController.php
 
 		-
-			message: '#^Parameter \#1 \$array of function array_unique expects an array of values castable to string, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
 			message: '#^Parameter \#1 \$key of method App\\Models\\Group\:\:attributeValue\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Parameter \#2 \$attributes of method App\\Http\\Controllers\\GroupController\:\:syncAttributeValues\(\) expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Http/Controllers/GroupController.php
-
-		-
-			message: '#^Parameter \#2 \$tags of method App\\Http\\Controllers\\GroupController\:\:syncTags\(\) expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 2
 			path: app/Http/Controllers/GroupController.php
 
 		-
@@ -1331,6 +1271,12 @@ parameters:
 			identifier: offsetAccess.invalidOffset
 			count: 7
 			path: app/Services/GroupMembershipResolver.php
+
+		-
+			message: '#^Dead catch \- Illuminate\\Database\\QueryException is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: app/Services/Groups.php
 
 		-
 			message: '#^Only booleans are allowed in \|\|, mixed given on the right side\.$#'

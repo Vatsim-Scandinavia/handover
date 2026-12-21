@@ -6,20 +6,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Group;
 use App\Models\GroupAttributeDefinition;
-use App\Services\Admins;
 use App\Services\GroupManagerService;
 use App\Services\GroupMembershipResolver;
+use App\Services\Groups;
+use App\Services\Groups\DeleteOutcome;
+use App\Services\Groups\GroupData;
+use App\Services\Groups\UpdateOutcome;
 use App\Support\EditMode;
 use App\Support\GroupSearch\GroupQuery;
 use App\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 class GroupController extends Controller
@@ -27,7 +28,7 @@ class GroupController extends Controller
     public function __construct(
         private readonly GroupManagerService $service,
         private readonly GroupMembershipResolver $resolver,
-        private readonly Admins $admins,
+        private readonly Groups $groups,
     ) {}
 
     /**
@@ -94,20 +95,7 @@ class GroupController extends Controller
     public function store(Request $request)
     {
         $this->authorize('create', Group::class);
-        $data = $this->validateGroup($request);
-
-        $group = DB::transaction(function () use ($data) {
-            $g = Group::query()->create([
-                'slug' => $data['slug'],
-                'name' => $data['name'],
-                'description' => $data['description'] ?? null,
-                'is_admin_group' => (bool) ($data['is_admin_group'] ?? false),
-            ]);
-            $this->syncTags($g, $data['tags'] ?? []);
-            $this->syncAttributeValues($g, $data['attributes'] ?? []);
-
-            return $g;
-        });
+        $group = $this->groups->create($this->validateGroup($request));
 
         return to_route('groups.show', $group)->with('success', 'Group created.');
     }
@@ -136,72 +124,45 @@ class GroupController extends Controller
         return view('groups.show', ['group' => $group, 'grantingRules' => $grantingRules, 'editing' => $editing, 'definitions' => $definitions, 'indirectMemberOf' => $indirectMemberOf, 'memberOfOptions' => $memberOfOptions]);
     }
 
-    public function update(Request $request, Group $group)
+    public function update(Request $request, Group $group, #[CurrentUser] User $user)
     {
         $this->authorize('update', $group);
-        $data = $this->validateGroup($request, $group->id);
 
-        $oldIsAdmin = $group->is_admin_group;
-        $newIsAdmin = (bool) ($data['is_admin_group'] ?? false);
-
-        if (! $newIsAdmin && ! $this->admins->remainAfterDemoting($group)) {
-            return back()->withErrors(['is_admin_group' => 'Cannot demote: no other admin group has members, so Handover would have no admins.']);
-        }
-
-        DB::transaction(function () use ($data, $group, $oldIsAdmin, $newIsAdmin, $request): void {
-            $group->update([
-                'slug' => $data['slug'],
-                'name' => $data['name'],
-                'description' => $data['description'] ?? null,
-                'is_admin_group' => $newIsAdmin,
-            ]);
-
-            if ($oldIsAdmin !== $newIsAdmin) {
-                Log::warning('is_admin_group toggled', [
-                    'group_id' => $group->id,
-                    'group_slug' => $group->slug,
-                    'changed_by' => $request->user()->id,
-                    'old_value' => $oldIsAdmin,
-                    'new_value' => $newIsAdmin,
-                ]);
-            }
-
-            $this->syncTags($group, $data['tags'] ?? []);
-            $this->syncAttributeValues($group, $data['attributes'] ?? []);
-        });
-
-        return EditMode::keep(to_route('groups.show', $group)->with('success', 'Group updated.'));
+        return match ($this->groups->update($group, $this->validateGroup($request, $group->id), $user)) {
+            UpdateOutcome::Updated => EditMode::keep(to_route('groups.show', $group)->with('success', 'Group updated.')),
+            UpdateOutcome::LastAdmin => back()->withErrors(['is_admin_group' => 'Cannot demote: no other admin group has members, so Handover would have no admins.']),
+        };
     }
 
     public function destroy(Group $group)
     {
         $this->authorize('delete', $group);
 
-        // The foreign key blocks this too. Checking first names the clients in the error.
-        $clients = $group->requiringClients()->orderBy('name')->pluck('name');
-        if ($clients->isNotEmpty()) {
-            $subject = $clients->count() === 1 ? 'the OAuth client '.$clients->first().' requires' : 'the OAuth clients '.$clients->join(', ', ' and ').' require';
-
-            return back()->withErrors(['group' => "Cannot delete: $subject this group."]);
-        }
-
-        try {
-            $group->delete();
-        } catch (QueryException) {
-            return back()->withErrors(['group' => 'Cannot delete: group still has members.']);
-        }
-
-        return to_route('groups.index')->with('success', 'Group deleted.');
+        return match ($this->groups->delete($group)) {
+            DeleteOutcome::Deleted => to_route('groups.index')->with('success', 'Group deleted.'),
+            DeleteOutcome::RequiredByClients => back()->withErrors(['group' => 'Cannot delete: '.$this->requiringClientsPhrase($group).' this group.']),
+            DeleteOutcome::HasMembers => back()->withErrors(['group' => 'Cannot delete: group still has members.']),
+        };
     }
 
-    private function validateGroup(Request $request, ?string $groupId = null): array
+    private function requiringClientsPhrase(Group $group): string
+    {
+        $clients = $group->requiringClients()->orderBy('name')->pluck('name');
+
+        return $clients->count() === 1
+            ? 'the OAuth client '.$clients->first().' requires'
+            : 'the OAuth clients '.$clients->join(', ', ' and ').' require';
+    }
+
+    private function validateGroup(Request $request, ?string $groupId = null): GroupData
     {
         $reserved = ['create', 'attributes', 'me', 'search', 'admin', 'edit', 'rules'];
         $slugRule = $groupId
             ? Rule::unique('groups', 'slug')->ignore($groupId, 'id')
             : Rule::unique('groups', 'slug');
 
-        return $request->validate([
+        // The validator, unlike $request->validate(), is typed to return the validated array.
+        $validated = Validator::make($request->all(), [
             'slug' => ['required', 'regex:/^[a-z0-9-]+$/', 'max:64', $slugRule, Rule::notIn($reserved)],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -210,28 +171,8 @@ class GroupController extends Controller
             'tags.*' => ['string', 'regex:/^[a-z0-9-]+$/', 'max:32'],
             'attributes' => ['nullable', 'array'],
             'attributes.*' => ['nullable', 'string', 'max:255'],
-        ]);
-    }
+        ])->validate();
 
-    private function syncTags(Group $group, array $tags): void
-    {
-        $group->tags()->delete();
-        foreach (array_values(array_unique(array_filter($tags))) as $tag) {
-            $group->tags()->create(['tag' => $tag]);
-        }
-    }
-
-    private function syncAttributeValues(Group $group, array $attributes): void
-    {
-        foreach ($attributes as $definitionId => $value) {
-            if ($value === null || $value === '') {
-                $group->attributeValues()->where('attribute_definition_id', $definitionId)->delete();
-            } else {
-                $group->attributeValues()->updateOrCreate(
-                    ['attribute_definition_id' => $definitionId],
-                    ['value' => $value]
-                );
-            }
-        }
+        return GroupData::fromValidated($validated);
     }
 }
