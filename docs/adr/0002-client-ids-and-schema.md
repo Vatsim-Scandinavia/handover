@@ -6,6 +6,7 @@ Amended:
 
 - 2026-11-19: legacy columns drop after a prod beta, inside 4.0.0.
 - 2026-11-20: new clients get default allowed scopes, and a missing policy row fails closed.
+- 2026-12-21: [ADR 0004](0004-scope-model.md) limits default scopes for a request with no scopes to clients that existed before it.
 
 ## Context
 

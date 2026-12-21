@@ -64,6 +64,14 @@ _Avoid_: old client, v1 client
 Rules Handover enforces for one client beyond what OAuth itself defines, such as which scopes it may request and who may sign in to it. Every client has one.
 _Avoid_: client settings, client config
 
+**VATSIM Connect scope**:
+A scope Handover takes from VATSIM Connect, with the same name and meaning: `full_name`, `email`, `vatsim_details` or `country`. It lets a relying party use Handover in VATSIM Connect's place.
+_Avoid_: legacy scope, old scope
+
+**Default scopes**:
+The scopes a client gets when it requests none. Only clients that existed before ADR 0004 have them; every other client must name its scopes.
+_Avoid_: implicit scopes, fallback scopes
+
 **Required group**:
 A group whose members may sign in to a client. A client with no required groups admits every member.
 _Avoid_: allowed group, access group
