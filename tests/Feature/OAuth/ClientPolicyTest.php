@@ -11,6 +11,7 @@ use App\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Laravel\Passport\ClientRepository;
 use Tests\Concerns\RunsOAuthFlows;
 use Tests\TestCase;
 
@@ -56,12 +57,35 @@ class ClientPolicyTest extends TestCase
         $this->assertSame(['email', 'groups'], $this->jwtPayload($tokens['access_token'])['scopes']);
     }
 
+    public function test_a_request_with_no_scopes_from_a_new_client_fails_with_invalid_scope_at_authorize(): void
+    {
+        $client = $this->makeClient();
+
+        $response = $this->authorizeRequest(User::factory()->create(), $client, ['scope' => null, 'state' => 'xyz']);
+
+        $response->assertRedirectContains($this->redirectUri);
+        $this->assertSame('invalid_scope', $this->redirectQuery($response)['error']);
+        $this->assertSame('xyz', $this->redirectQuery($response)['state']);
+        $this->assertSame(0, DB::table('oauth_auth_codes')->count());
+    }
+
+    public function test_a_request_with_no_scopes_from_a_new_client_fails_with_invalid_scope_at_the_token_endpoint(): void
+    {
+        $client = resolve(ClientRepository::class)->createClientCredentialsGrantClient('Machine');
+
+        $this->post('/oauth/token', [
+            'grant_type' => 'client_credentials',
+            'client_id' => $client->getKey(),
+            'client_secret' => $client->plainSecret,
+        ])->assertBadRequest()->assertJsonPath('error', 'invalid_scope');
+    }
+
     public function test_the_default_scopes_are_limited_to_the_allowed_list(): void
     {
         $client = $this->makeClient();
-        $client->policy->update(['allowed_scopes' => ['email', 'groups']]);
+        $client->policy->update(['allowed_scopes' => ['email', 'groups'], 'implicit_default_scopes' => true]);
 
-        $tokens = $this->signIn(User::factory()->create(), $client);
+        $tokens = $this->signIn(User::factory()->create(), $client, ['scope' => null]);
 
         $this->assertSame(['email'], $this->jwtPayload($tokens['access_token'])['scopes']);
     }
@@ -69,9 +93,9 @@ class ClientPolicyTest extends TestCase
     public function test_a_client_allowed_every_scope_gets_the_default_scopes(): void
     {
         $client = $this->makeClient();
-        $client->policy->update(['allowed_scopes' => ['full_name', 'email', 'vatsim_details', 'country', 'groups']]);
+        $client->policy->update(['allowed_scopes' => ['full_name', 'email', 'vatsim_details', 'country', 'groups'], 'implicit_default_scopes' => true]);
 
-        $tokens = $this->signIn(User::factory()->create(), $client);
+        $tokens = $this->signIn(User::factory()->create(), $client, ['scope' => null]);
 
         $this->assertSame(['full_name', 'email', 'vatsim_details', 'country'], $this->jwtPayload($tokens['access_token'])['scopes']);
     }

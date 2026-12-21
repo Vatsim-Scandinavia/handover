@@ -82,11 +82,15 @@ Tick only the scopes the service needs.
 
 If a service requests a scope that is not ticked, the sign-in fails with the `invalid_scope` error.
 If you remove a scope that a service already holds, its next token refresh fails with the `invalid_scope` error, and the member must sign in again.
-If a service requests no scopes, it gets the default scopes `full_name`, `email`, `vatsim_details` and `country`, limited to the ones that are ticked.
-If none of those are ticked, the service gets a token with no scopes.
+If a service requests no scopes, the sign-in fails with the `invalid_scope` error.
 
-Clients created in 3.x allow every scope except `openid` and `profile`.
-Tick those when a service moves to [OpenID Connect](../integrations/oidc.md).
+!!! info "Clients created before 4.0.0"
+    A client created before 4.0.0, or during its betas, may still request no scopes.
+    It then gets the default scopes `full_name`, `email`, `vatsim_details` and `country`, limited to the ones that are ticked.
+    If none of those are ticked, the service gets a token with no scopes.
+
+    A client created in 3.x allows every scope except `openid` and `profile`.
+    Tick those when the service moves to [OpenID Connect](../integrations/oidc.md).
 
 ### Allowed origins
 
@@ -135,7 +139,7 @@ php artisan passport:client
 
 Answer the prompts with a descriptive name and the redirect URI of the service, and keep the client confidential.
 The command prints the client ID and secret.
-A client created this way may request the default scopes, admits every member and keeps a single session.
+A client created this way may request `full_name`, `email`, `vatsim_details` and `country` by name, admits every member and keeps a single session.
 To change that, edit the client in the browser.
 
 To revoke a client and all its tokens, run the command below. It asks for the client ID.

@@ -52,8 +52,9 @@ class ScopeRepository extends PassportScopeRepository
 
     /**
      * The scopes to grant for a request. A request with no scopes gets the
-     * default scopes the client is allowed. A request for any other scope
-     * fails.
+     * default scopes the client is allowed, if its policy gives it default
+     * scopes, and fails otherwise. A request for a scope the client is not
+     * allowed fails.
      *
      * @param  ScopeEntityInterface[]  $scopes
      * @return ScopeEntityInterface[]
@@ -65,6 +66,11 @@ class ScopeRepository extends PassportScopeRepository
         $allowed = $policy->allowed_scopes ?? [];
 
         if ($scopes === []) {
+            // A missing policy fails here too: it allows nothing.
+            if ($policy?->implicit_default_scopes !== true) {
+                throw OAuthServerException::invalidScope('', $redirectUri);
+            }
+
             return array_map(
                 fn (string $id): Scope => new Scope($id),
                 array_values(array_intersect(ClientPolicy::DEFAULT_SCOPES, $allowed)),

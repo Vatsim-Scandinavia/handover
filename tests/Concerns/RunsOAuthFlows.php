@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Concerns;
 
+use App\Models\Passport\ClientPolicy;
 use App\User;
 use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Client;
@@ -47,12 +48,14 @@ trait RunsOAuthFlows
         return $client;
     }
 
+    /** Requests the VATSIM Connect scopes unless $params sets a scope. Pass 'scope' => null to request none. */
     protected function authorizeRequest(User $user, Client $client, array $params = []): TestResponse
     {
         return $this->actingAs($user)->get('/oauth/authorize?'.http_build_query($params + [
             'client_id' => $client->getKey(),
             'redirect_uri' => $this->redirectUri,
             'response_type' => 'code',
+            'scope' => implode(' ', ClientPolicy::DEFAULT_SCOPES),
         ]));
     }
 

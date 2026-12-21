@@ -24,27 +24,30 @@ use Illuminate\Support\Arr;
  *
  * @property string $client_id
  * @property list<string> $allowed_scopes
+ * @property bool $implicit_default_scopes Whether a request with no scopes gets the default scopes. Only clients that existed before ADR 0004 have it.
  * @property list<string> $allowed_origins The origins a public client may call the token and userinfo endpoints from, as Origin::of() forms them.
  * @property list<string> $post_logout_redirect_uris The URIs Handover may send the member back to after logout. See CONTEXT.md.
  * @property bool $single_session
  */
-#[Fillable(['client_id', 'allowed_scopes', 'allowed_origins', 'post_logout_redirect_uris', 'single_session'])]
+#[Fillable(['client_id', 'allowed_scopes', 'implicit_default_scopes', 'allowed_origins', 'post_logout_redirect_uris', 'single_session'])]
 #[Table(name: 'oauth_client_policies', key: 'client_id', keyType: 'string')]
 #[WithoutIncrementing]
 class ClientPolicy extends Model
 {
     /**
-     * The scopes a client gets when it requests none, limited to its allowed
-     * scopes. Clients created outside the admin UI may request these.
+     * The scopes a client with implicit_default_scopes gets when it requests
+     * none, limited to its allowed scopes. Clients created outside the admin
+     * UI may request these by name.
      */
     public const DEFAULT_SCOPES = ['full_name', 'email', 'vatsim_details', 'country'];
 
-    protected $attributes = ['single_session' => true];
+    protected $attributes = ['single_session' => true, 'implicit_default_scopes' => false];
 
     protected function casts(): array
     {
         return [
             'allowed_scopes' => 'array',
+            'implicit_default_scopes' => 'boolean',
             'allowed_origins' => 'array',
             'post_logout_redirect_uris' => 'array',
             'single_session' => 'boolean',

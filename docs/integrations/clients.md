@@ -38,8 +38,8 @@ For details, see [allowed scopes](../concepts/oauth-clients.md#allowed-scopes).
 | `openid` | Sign in with [OpenID Connect](oidc.md). The user API ignores it. |
 | `profile` | First and last name, as [OpenID Connect](oidc.md#scopes-and-claims) claims. The user API ignores it. |
 
-If the service requests no scopes, Handover grants `full_name`, `email`, `vatsim_details` and `country`, limited to the scopes the client allows.
-It never grants `groups`, `openid` or `profile` by default.
+If the service requests no scopes, the request fails with the `invalid_scope` error.
+Some older clients are an exception, see [allowed scopes](../concepts/oauth-clients.md#allowed-scopes).
 
 See the [user API](../reference/api.md) for the data each scope returns.
 

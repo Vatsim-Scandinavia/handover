@@ -100,7 +100,7 @@ class CorsTest extends TestCase
 
     public function test_the_token_endpoint_allows_the_clients_own_origin(): void
     {
-        $code = $this->authorizeCode(User::factory()->create(), $this->client, self::PKCE);
+        $code = $this->authorizeCode(User::factory()->create(), $this->client, self::PKCE + ['scope' => 'openid']);
 
         $this->exchangeFrom(self::ORIGIN, $this->client, $code)
             ->assertOk()
@@ -112,7 +112,7 @@ class CorsTest extends TestCase
     public function test_the_token_endpoint_refuses_another_clients_origin_before_it_uses_the_code(): void
     {
         $this->publicClientFrom(self::OTHER_ORIGIN);
-        $code = $this->authorizeCode(User::factory()->create(), $this->client, self::PKCE);
+        $code = $this->authorizeCode(User::factory()->create(), $this->client, self::PKCE + ['scope' => 'openid']);
 
         $this->assertNoCors($this->exchangeFrom(self::OTHER_ORIGIN, $this->client, $code)->assertForbidden());
 

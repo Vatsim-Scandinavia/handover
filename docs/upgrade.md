@@ -217,6 +217,7 @@ Each client now has three settings:
 The migration sets them so that every existing client keeps its behaviour. You need to do nothing:
 
 - The client may request every scope that 3.x has: `full_name`, `email`, `vatsim_details`, `country` and `groups`.
+- A request with no scopes still gets `full_name`, `email`, `vatsim_details` and `country`.
 - The client has no required groups, so every member may sign in.
 - Each member keeps a single session with the client.
 
@@ -224,6 +225,7 @@ A request for a scope the client does not allow now fails with the `invalid_scop
 In 3.x, Handover granted any known scope to any client.
 
 When you create a client in the admin UI, you must pick its allowed scopes.
+A service that uses a new client must request its scopes by name. A request with no scopes fails with the `invalid_scope` error.
 
 #### Handover supports OpenID Connect
 

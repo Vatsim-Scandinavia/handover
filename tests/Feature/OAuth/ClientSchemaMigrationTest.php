@@ -25,6 +25,9 @@ class ClientSchemaMigrationTest extends TestCase
     /** Depends on the new schema, so it rolls back first and migrates last. */
     private const string POLICY_MIGRATION = '2026_11_19_000003_create_oauth_client_policies.php';
 
+    /** Adds a column to the policy table, so it migrates after it. Dropping the table rolls it back. */
+    private const string DEFAULT_SCOPES_MIGRATION = '2026_12_21_000000_add_implicit_default_scopes_to_oauth_client_policies.php';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -122,8 +125,9 @@ class ClientSchemaMigrationTest extends TestCase
 
     private function migrateForward(): void
     {
-        $this->migration()->up();
-        $this->migration(self::POLICY_MIGRATION)->up();
+        foreach ([self::MIGRATION, self::POLICY_MIGRATION, self::DEFAULT_SCOPES_MIGRATION] as $file) {
+            $this->migration($file)->up();
+        }
     }
 
     /**
