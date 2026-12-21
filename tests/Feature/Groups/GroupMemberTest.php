@@ -22,7 +22,8 @@ class GroupMemberTest extends TestCase
 
     private function adminUser(): User
     {
-        $user = User::factory()->create();
+        // Fixed names, so name searches in these tests never match the admin.
+        $user = User::factory()->create(['first_name' => 'Root', 'last_name' => 'Operator']);
         Group::factory()->admin()->create()->members()->attach($user->id, ['created_at' => now()]);
 
         return $user;

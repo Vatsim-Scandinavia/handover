@@ -158,13 +158,13 @@ class TransitiveMembersRosterTest extends TestCase
         $child = Group::factory()->create();
         $this->nest($child, $group);
 
-        $this->enrol($group, User::factory()->create(['first_name' => 'Ada']));
-        $this->enrol($child, User::factory()->create(['first_name' => 'Zizzy']));
+        $this->enrol($group, User::factory()->create(['first_name' => 'Ada', 'last_name' => 'Lovelace']));
+        $this->enrol($child, User::factory()->create(['first_name' => 'Zizzy', 'last_name' => 'Quill']));
 
         $this->actingAs($this->admin())
             ->get(route('groups.members.index', ['group' => $group, 'search' => 'Ada']))
             ->assertOk()
-            ->assertSee('Ada')
+            ->assertSee('<td>Ada Lovelace</td>', false)
             ->assertDontSee('Zizzy');
     }
 
