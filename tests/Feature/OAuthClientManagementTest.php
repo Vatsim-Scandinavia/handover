@@ -279,7 +279,7 @@ class OAuthClientManagementTest extends TestCase
 
         $this->createClientViaApi();
 
-        $listed = $this->getJson(route('admin.oauth-clients.data'))->json(0);
+        $listed = $this->getJson(route('admin.oauth-clients.data'))->assertJsonPath('0.implicit_default_scopes', false)->json(0);
         $this->assertSame(['full_name'], $listed['allowed_scopes']);
         $this->assertTrue($listed['single_session']);
         $this->assertSame([], $listed['required_groups']);

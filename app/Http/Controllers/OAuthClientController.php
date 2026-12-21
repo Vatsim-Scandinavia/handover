@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Group;
 use App\Models\Passport\Client;
+use App\Models\Passport\ClientPolicy;
 use App\OAuth\Origin;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -65,6 +66,7 @@ class OAuthClientController extends Controller
             'grantTypes' => self::GRANT_TYPES,
             'defaultGrantTypes' => self::DEFAULT_GRANT_TYPES,
             'scopeGroups' => $this->scopeGroups(),
+            'defaultScopes' => ClientPolicy::DEFAULT_SCOPES,
             'groups' => Group::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -257,7 +259,7 @@ class OAuthClientController extends Controller
     }
 
     /**
-     * @return array{id: string, name: string, confidential: bool, redirect_uris: string[], grant_types: string[], allowed_scopes: string[], allowed_origins: string[], post_logout_redirect_uris: string[], single_session: bool, required_groups: string[], revoked: bool}
+     * @return array{id: string, name: string, confidential: bool, redirect_uris: string[], grant_types: string[], allowed_scopes: string[], implicit_default_scopes: bool, allowed_origins: string[], post_logout_redirect_uris: string[], single_session: bool, required_groups: string[], revoked: bool}
      */
     private function present(Client $client): array
     {

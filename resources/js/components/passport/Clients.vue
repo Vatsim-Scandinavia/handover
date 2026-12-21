@@ -12,6 +12,7 @@ import UriListField from './UriListField.vue';
  * @property {string[]} redirect_uris
  * @property {string[]} grant_types
  * @property {string[]} allowed_scopes
+ * @property {boolean} implicit_default_scopes
  * @property {string[]} allowed_origins
  * @property {string[]} post_logout_redirect_uris
  * @property {boolean} single_session
@@ -26,6 +27,8 @@ const props = defineProps({
     defaultGrantTypes: { type: Array, required: true },
     /** Every scope, as { label, recommended, scopes: [{ id, description, hint }] } groups in display order. */
     scopeGroups: { type: Array, required: true },
+    /** The scopes a client with implicit_default_scopes gets when it requests none, if allowed. */
+    defaultScopes: { type: Array, required: true },
     /** Every group, as { id, name }, sorted by name. */
     groups: { type: Array, required: true },
 });
@@ -100,6 +103,7 @@ function emptyForm() {
         legacyGrantTypes: [],
         // Admins pick a new client's scopes by hand, so none are ticked.
         allowedScopes: [],
+        implicitDefaultScopes: false,
         allowedOrigins: [],
         // Until the admin edits them, a new public client's allowed origins follow its redirect URIs.
         originsFollowRedirectUris: true,
@@ -120,6 +124,9 @@ function grantTypesFor(confidential) {
 
 /** Other grant types appear only on clients that already hold them, so an admin can untick them. */
 const grantTypeOptions = computed(() => [...grantTypesFor(form.value.confidential), ...form.value.legacyGrantTypes]);
+
+/** What the client gets when it requests no scopes, as the form stands. */
+const grantedDefaultScopes = computed(() => props.defaultScopes.filter((scope) => form.value.allowedScopes.includes(scope)));
 
 /** The first error for the grant types list or any of its entries. */
 const grantTypesError = computed(() => Object.entries(errors.value)
@@ -174,6 +181,7 @@ function openEdit(client) {
         grantTypes: [...client.grant_types],
         legacyGrantTypes: client.grant_types.filter((grant) => !grantTypesFor(client.confidential).includes(grant)),
         allowedScopes: [...client.allowed_scopes],
+        implicitDefaultScopes: client.implicit_default_scopes,
         allowedOrigins: [...client.allowed_origins],
         originsFollowRedirectUris: false,
         postLogoutRedirectUris: [...client.post_logout_redirect_uris],
@@ -460,6 +468,15 @@ async function copySecret() {
                     </fieldset>
                     <fieldset class="mt-3 mb-0">
                         <legend class="form-label fs-6">Allowed scopes</legend>
+                        <p class="text-muted small mb-2">
+                            The member data the service may ask for. Tick at least one, and only what the service needs.
+                            <template v-if="!form.implicitDefaultScopes">The service must request scopes by name; a request with no scopes fails.</template>
+                            <template v-else-if="grantedDefaultScopes.length">
+                                If the service requests no scopes, it gets
+                                <template v-for="(scope, index) in grantedDefaultScopes" :key="scope"><template v-if="index">, </template><code>{{ scope }}</code></template>.
+                            </template>
+                            <template v-else>If the service requests no scopes, it gets a token with no scopes.</template>
+                        </p>
                         <fieldset v-for="group in scopeGroups" :key="group.label" class="mb-2">
                             <legend class="form-label small fw-semibold mb-1">{{ group.label }}</legend>
                             <div v-for="scope in group.scopes" :key="scope.id" class="form-check">

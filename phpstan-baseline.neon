@@ -865,7 +865,7 @@ parameters:
 			path: app/Models/Passport/Client.php
 
 		-
-			message: '#^Method App\\Models\\Passport\\ClientPolicy\:\:toAdminArray\(\) should return array\{allowed_scopes\: list\<string\>, allowed_origins\: list\<string\>, post_logout_redirect_uris\: list\<string\>, single_session\: bool, required_groups\: list\<string\>\} but returns array\{allowed_scopes\: list\<string\>, allowed_origins\: list\<string\>, post_logout_redirect_uris\: list\<string\>, single_session\: bool, required_groups\: array\<int, mixed\>\}\.$#'
+			message: '#^Method App\\Models\\Passport\\ClientPolicy\:\:toAdminArray\(\) should return array\{allowed_scopes\: list\<string\>, implicit_default_scopes\: bool, allowed_origins\: list\<string\>, post_logout_redirect_uris\: list\<string\>, single_session\: bool, required_groups\: list\<string\>\} but returns array\{allowed_scopes\: list\<string\>, implicit_default_scopes\: bool, allowed_origins\: list\<string\>, post_logout_redirect_uris\: list\<string\>, single_session\: bool, required_groups\: array\<int, mixed\>\}\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Models/Passport/ClientPolicy.php

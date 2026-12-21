@@ -119,12 +119,13 @@ class ClientPolicy extends Model
     /**
      * The fields the admin UI shows.
      *
-     * @return array{allowed_scopes: list<string>, allowed_origins: list<string>, post_logout_redirect_uris: list<string>, single_session: bool, required_groups: list<string>}
+     * @return array{allowed_scopes: list<string>, implicit_default_scopes: bool, allowed_origins: list<string>, post_logout_redirect_uris: list<string>, single_session: bool, required_groups: list<string>}
      */
     public function toAdminArray(): array
     {
         return [
             'allowed_scopes' => $this->allowed_scopes,
+            'implicit_default_scopes' => $this->implicit_default_scopes,
             'allowed_origins' => $this->allowed_origins,
             'post_logout_redirect_uris' => $this->post_logout_redirect_uris,
             'single_session' => $this->single_session,
