@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Passport\Client;
+use Laravel\Passport\Passport;
 use Tests\TestCase;
 
 class OAuthClientManagementTest extends TestCase
@@ -54,6 +55,17 @@ class OAuthClientManagementTest extends TestCase
         $this->actingAsAdmin();
 
         $this->get(route('admin.oauth-clients.index'))->assertOk();
+    }
+
+    public function test_the_form_groups_every_registered_scope_exactly_once(): void
+    {
+        $this->actingAsAdmin();
+
+        Passport::tokensCan([...Passport::$scopes, 'unlisted' => 'Not in any group']);
+
+        $groups = $this->get(route('admin.oauth-clients.index'))->viewData('scopeGroups');
+
+        $this->assertEqualsCanonicalizing(Passport::scopeIds(), data_get($groups, '*.scopes.*.id'));
     }
 
     public function test_admin_can_create_a_client_and_sees_the_secret_once(): void

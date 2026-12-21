@@ -5,7 +5,7 @@
         <oauth-clients
             :grant-types="@js($grantTypes)"
             :default-grant-types="@js($defaultGrantTypes)"
-            :scopes="@js($scopes)"
+            :scope-groups="@js($scopeGroups)"
             :groups="@js($groups)"
         ></oauth-clients>
     </div>

@@ -24,8 +24,8 @@ const props = defineProps({
     grantTypes: { type: Object, required: true },
     /** Grant types ticked for a new client, and the only ones a public client may have. */
     defaultGrantTypes: { type: Array, required: true },
-    /** Every scope, mapped to its description. */
-    scopes: { type: Object, required: true },
+    /** Every scope, as { label, recommended, scopes: [{ id, description, hint }] } groups in display order. */
+    scopeGroups: { type: Array, required: true },
     /** Every group, as { id, name }, sorted by name. */
     groups: { type: Array, required: true },
 });
@@ -460,18 +460,24 @@ async function copySecret() {
                     </fieldset>
                     <fieldset class="mt-3 mb-0">
                         <legend class="form-label fs-6">Allowed scopes</legend>
-                        <div v-for="(description, scope) in scopes" :key="scope" class="form-check">
-                            <input
-                                :id="`scope-${scope}`"
-                                v-model="form.allowedScopes"
-                                type="checkbox"
-                                class="form-check-input"
-                                :value="scope"
-                            >
-                            <label class="form-check-label" :for="`scope-${scope}`">
-                                <code>{{ scope }}</code> <span class="text-muted small">{{ description }}</span>
-                            </label>
-                        </div>
+                        <fieldset v-for="group in scopeGroups" :key="group.label" class="mb-2">
+                            <legend class="form-label small fw-semibold mb-1">{{ group.label }}</legend>
+                            <div v-for="scope in group.scopes" :key="scope.id" class="form-check">
+                                <input
+                                    :id="`scope-${scope.id}`"
+                                    v-model="form.allowedScopes"
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    :value="scope.id"
+                                    :aria-describedby="scope.hint ? `scope-${scope.id}-hint` : undefined"
+                                >
+                                <label class="form-check-label" :for="`scope-${scope.id}`">
+                                    <code>{{ scope.id }}</code> <span class="text-muted small">{{ scope.description }}</span>
+                                    <span v-if="group.recommended" class="badge text-bg-secondary ms-1">Recommended</span>
+                                </label>
+                                <div v-if="scope.hint" :id="`scope-${scope.id}-hint`" class="text-muted small">{{ scope.hint }}</div>
+                            </div>
+                        </fieldset>
                         <div v-if="errors.allowed_scopes" class="text-danger small">{{ errors.allowed_scopes[0] }}</div>
                     </fieldset>
                     <fieldset class="mt-3 mb-0">

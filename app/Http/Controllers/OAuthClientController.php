@@ -37,6 +37,23 @@ class OAuthClientController extends Controller
      */
     private const array DEFAULT_GRANT_TYPES = ['authorization_code', 'refresh_token'];
 
+    /**
+     * The scopes as the form lists them, see docs/adr/0004-scope-model.md.
+     * A scope missing here is listed under "Other", so admins can still tick it.
+     * Development packages register such scopes, for example mcp:use.
+     */
+    private const array SCOPE_GROUPS = [
+        ['label' => 'OpenID Connect', 'recommended' => true, 'scopes' => ['openid', 'profile', 'email']],
+        ['label' => 'VATSIM Connect', 'recommended' => false, 'scopes' => ['full_name', 'vatsim_details', 'country']],
+        ['label' => 'Handover', 'recommended' => false, 'scopes' => ['groups']],
+    ];
+
+    /** Extra advice the form shows under a scope. */
+    private const array SCOPE_HINTS = [
+        'email' => 'The user API returns it too',
+        'full_name' => 'OpenID Connect: use profile',
+    ];
+
     public function __construct(private readonly ClientRepository $clients) {}
 
     /**
@@ -47,9 +64,34 @@ class OAuthClientController extends Controller
         return view('admin.oauth-clients', [
             'grantTypes' => self::GRANT_TYPES,
             'defaultGrantTypes' => self::DEFAULT_GRANT_TYPES,
-            'scopes' => collect(Passport::scopes())->mapWithKeys(fn (Scope $scope): array => [$scope->id => $scope->description]),
+            'scopeGroups' => $this->scopeGroups(),
             'groups' => Group::query()->orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    /**
+     * SCOPE_GROUPS with each scope's description and hint.
+     *
+     * @return list<array{label: string, recommended: bool, scopes: list<array{id: string, description: string, hint: string|null}>}>
+     */
+    private function scopeGroups(): array
+    {
+        $groups = self::SCOPE_GROUPS;
+        $unlisted = array_values(array_diff(Passport::scopeIds(), array_merge(...array_column($groups, 'scopes'))));
+
+        if ($unlisted !== []) {
+            $groups[] = ['label' => 'Other', 'recommended' => false, 'scopes' => $unlisted];
+        }
+
+        return array_map(fn (array $group): array => [
+            'label' => $group['label'],
+            'recommended' => $group['recommended'],
+            'scopes' => array_values(array_map(fn (Scope $scope): array => [
+                'id' => $scope->id,
+                'description' => $scope->description,
+                'hint' => self::SCOPE_HINTS[$scope->id] ?? null,
+            ], Passport::scopesFor($group['scopes']))),
+        ], $groups);
     }
 
     /**

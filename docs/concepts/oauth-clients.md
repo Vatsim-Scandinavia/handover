@@ -80,6 +80,9 @@ Allowed scopes set which [scopes](../integrations/clients.md#scopes) a client ma
 A new client has none ticked, so you must tick at least one.
 Tick only the scopes the service needs.
 
+The form groups the scopes into **OpenID Connect**, **VATSIM Connect** and **Handover**.
+For a new service, pick from **OpenID Connect**, and add `vatsim_details`, `country` or `groups` only if it needs that data.
+
 If a service requests a scope that is not ticked, the sign-in fails with the `invalid_scope` error.
 If you remove a scope that a service already holds, its next token refresh fails with the `invalid_scope` error, and the member must sign in again.
 If a service requests no scopes, the sign-in fails with the `invalid_scope` error.
