@@ -6,6 +6,7 @@ namespace App\OAuth\Oidc;
 
 use App\Services\GroupMembershipResolver;
 use App\User;
+use Illuminate\Support\Arr;
 
 /**
  * The OpenID Connect claims a member's granted scopes release. The id_token
@@ -14,7 +15,7 @@ use App\User;
 class UserClaims
 {
     /** Every claim this class can release, in the order discovery lists them. */
-    public const SUPPORTED = ['name', 'given_name', 'family_name', 'email', 'groups'];
+    public const SUPPORTED = ['name', 'given_name', 'family_name', 'email', 'vatsim', 'country', 'groups'];
 
     public function __construct(private readonly GroupMembershipResolver $memberships) {}
 
@@ -38,11 +39,19 @@ class UserClaims
             $claims['email'] = $user->email;
         }
 
+        if (in_array('vatsim_details', $scopes, true)) {
+            $claims['vatsim'] = $this->vatsim($user);
+        }
+
+        if (in_array('country', $scopes, true)) {
+            $claims['country'] = $user->country;
+        }
+
         if (in_array('groups', $scopes, true)) {
             $claims['groups'] = $this->groupIds($user);
         }
 
-        return array_filter($claims, fn ($value): bool => $value !== null);
+        return Arr::whereNotNull($claims);
     }
 
     /**
@@ -53,5 +62,26 @@ class UserClaims
     public function groupIds(User $user): array
     {
         return array_map(strval(...), $this->memberships->effectiveGroupIds($user));
+    }
+
+    /**
+     * The user API's vatsim block as a claim. Fields with no value are left out,
+     * and so is an entry with no fields. The user API's region, division and
+     * subdivision names are placeholders, so the claim carries only the ids.
+     * The pilot rating id is stored as a string, but the claim sends a number.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function vatsim(User $user): array
+    {
+        $entries = [
+            'rating' => ['id' => $user->rating, 'short' => $user->rating_short, 'long' => $user->rating_long],
+            'pilot_rating' => ['id' => (int) $user->pilot_rating, 'short' => $user->pilot_rating_short, 'long' => $user->pilot_rating_long],
+            'region' => ['id' => $user->region],
+            'division' => ['id' => $user->division],
+            'subdivision' => ['id' => $user->subdivision],
+        ];
+
+        return array_filter(array_map(Arr::whereNotNull(...), $entries));
     }
 }

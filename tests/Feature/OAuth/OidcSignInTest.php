@@ -8,15 +8,12 @@ use App\Models\Group;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
-use Laravel\Passport\Client;
 use Tests\Concerns\RunsOAuthFlows;
 use Tests\TestCase;
 
 class OidcSignInTest extends TestCase
 {
     use RefreshDatabase, RunsOAuthFlows;
-
-    private const array OIDC_SCOPES = ['openid', 'profile', 'email', 'groups', 'full_name', 'vatsim_details', 'country'];
 
     public function test_an_openid_sign_in_returns_an_id_token_signed_by_a_published_key(): void
     {
@@ -159,11 +156,6 @@ class OidcSignInTest extends TestCase
         $oidc = $this->signIn($user, $client, ['scope' => 'openid profile email'])['access_token'];
 
         $this->assertSame($this->bearerJson('GET', '/api/user', $plain)->assertOk()->json(), $this->bearerJson('GET', '/api/user', $oidc)->assertOk()->json());
-    }
-
-    private function oidcClient(): Client
-    {
-        return $this->makeClientAllowing(self::OIDC_SCOPES);
     }
 
     /** The at_hash of an access token: the left half of its SHA-256, base64url-encoded. */

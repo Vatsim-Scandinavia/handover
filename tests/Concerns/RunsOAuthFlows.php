@@ -48,6 +48,12 @@ trait RunsOAuthFlows
         return $client;
     }
 
+    /** A client that may request every scope. */
+    protected function oidcClient(): Client
+    {
+        return $this->makeClientAllowing(['openid', 'profile', 'email', 'groups', 'full_name', 'vatsim_details', 'country']);
+    }
+
     /** Requests the VATSIM Connect scopes unless $params sets a scope. Pass 'scope' => null to request none. */
     protected function authorizeRequest(User $user, Client $client, array $params = []): TestResponse
     {

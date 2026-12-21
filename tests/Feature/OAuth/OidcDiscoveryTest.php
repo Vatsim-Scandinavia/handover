@@ -29,7 +29,7 @@ class OidcDiscoveryTest extends TestCase
             'end_session_endpoint' => $issuer.'/oauth/logout',
             'claims_supported' => [
                 'iss', 'sub', 'aud', 'exp', 'iat', 'auth_time', 'nonce', 'at_hash',
-                'name', 'given_name', 'family_name', 'email', 'groups',
+                'name', 'given_name', 'family_name', 'email', 'vatsim', 'country', 'groups',
             ],
             'response_types_supported' => ['code'],
             'subject_types_supported' => ['public'],

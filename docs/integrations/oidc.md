@@ -49,11 +49,29 @@ The ID token and the UserInfo endpoint return the same claims.
 | `openid` | `sub`: the member's CID, as a string |
 | `profile` | `name`, `given_name` and `family_name` |
 | `email` | `email` |
+| `vatsim_details` | `vatsim`: the member's ratings, region, division and subdivision, see [VATSIM details](#vatsim-details) |
+| `country` | `country`: the member's country of residence, as a two-letter ISO 3166-1 code such as `NO` |
 | `groups` | `groups`: the IDs of the member's groups, see [groups](#groups) |
 
 Handover does not send `email_verified`. Some libraries refuse to link accounts by e-mail without it. Configure the service not to require it.
-The `full_name`, `vatsim_details` and `country` scopes add no claims. They apply to the user API only.
+The `full_name` scope adds no claims. It applies to the user API only. Request `profile` instead.
 Handover leaves out a claim that has no value, such as `family_name` for a member with no last name.
+
+## VATSIM details
+
+The `vatsim` claim is an object:
+
+```json
+{
+  "rating": { "id": 3, "short": "S2", "long": "Tower Controller" },
+  "pilot_rating": { "id": 0, "short": "P0", "long": "No Pilot Rating" },
+  "region": { "id": "EMEA" },
+  "division": { "id": "EUD" },
+  "subdivision": { "id": "SCA" }
+}
+```
+
+Handover leaves out a part that has no value, such as `subdivision` for a member with no subdivision.
 
 ## Groups
 
