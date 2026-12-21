@@ -65,13 +65,14 @@ The `vatsim` claim is an object:
 {
   "rating": { "id": 3, "short": "S2", "long": "Tower Controller" },
   "pilot_rating": { "id": 0, "short": "P0", "long": "No Pilot Rating" },
-  "region": { "id": "EMEA" },
-  "division": { "id": "EUD" },
-  "subdivision": { "id": "SCA" }
+  "region": { "id": "EMEA", "name": "Europe, Middle East and Africa" },
+  "division": { "id": "EUD", "name": "Europe (except UK)" },
+  "subdivision": { "id": "SCA", "name": "Scandinavia" }
 }
 ```
 
 Handover leaves out a part that has no value, such as `subdivision` for a member with no subdivision.
+It also leaves out the `name` of a region, division or subdivision when it has no name stored.
 
 ## Groups
 
@@ -104,13 +105,14 @@ A service can move from the [user API](../reference/api.md), which follows VATSI
 | `personal.name_full_cid` | `profile` | none, join `name` and `sub` |
 | `personal.email` | `email` | `email` |
 | `personal.country.id` | `country` | `country` |
+| `personal.country.name` | `country` | none |
 | `vatsim.rating` | `vatsim_details` | `vatsim.rating` |
 | `vatsim.pilotrating` | `vatsim_details` | `vatsim.pilot_rating`, with `id` as a number |
-| `vatsim.region.id`, `division.id`, `subdivision.id` | `vatsim_details` | `vatsim.region.id`, `division.id`, `subdivision.id` |
+| `vatsim.region`, `division`, `subdivision` | `vatsim_details` | `vatsim.region`, `division`, `subdivision` |
 | `groups` | `groups` | `group_details`, from UserInfo only. `groups` holds the IDs. |
 | `oauth.token_valid` | none | none, Handover rejects an invalid token |
 
-The user API returns `null` for a missing value. OpenID Connect leaves the claim out.
+The user API returns `null` for a missing value, or `"N/A"` for a missing country, region, division or subdivision name. OpenID Connect leaves the value out.
 
 ## ID token
 

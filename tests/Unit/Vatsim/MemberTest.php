@@ -25,6 +25,10 @@ class MemberTest extends TestCase
         $this->assertSame(5, $member->rating);
         $this->assertSame('NO', $member->country);
         $this->assertSame('SCA', $member->subdivision);
+        $this->assertSame('Norway', $member->countryName);
+        $this->assertSame('Europe, Middle East and Africa', $member->regionName);
+        $this->assertSame('Europe (except UK)', $member->divisionName);
+        $this->assertSame('Scandinavia', $member->subdivisionName);
         $this->assertFalse($member->isSuspended());
         $this->assertFalse($member->isInactive());
     }
@@ -34,6 +38,22 @@ class MemberTest extends TestCase
         $member = Member::fromResourceOwner($this->vatsimUser(1234567, ['subdivision' => ['id' => null, 'name' => null]]));
 
         $this->assertNull($member->subdivision);
+    }
+
+    public function test_missing_names_are_null(): void
+    {
+        $owner = $this->vatsimUser(1234567, [
+            'region' => ['id' => 'EMEA'],
+            'division' => ['id' => 'EUD', 'name' => null],
+        ]);
+        Arr::forget($owner, ['data.personal.country', 'data.vatsim.subdivision']);
+
+        $member = Member::fromResourceOwner($owner);
+
+        $this->assertNull($member->countryName);
+        $this->assertNull($member->regionName);
+        $this->assertNull($member->divisionName);
+        $this->assertNull($member->subdivisionName);
     }
 
     public function test_ratings_mark_suspended_and_inactive_members(): void

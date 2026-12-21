@@ -26,7 +26,7 @@ use League\OAuth2\Client\Token\AccessToken;
  * @property AccessToken|null $vatsim_token
  */
 #[Fillable([
-    'id', 'email', 'first_name', 'last_name', 'rating', 'rating_short', 'rating_long', 'rating_grp', 'pilot_rating', 'pilot_rating_short', 'pilot_rating_long', 'country', 'region', 'division', 'subdivision', 'atc_active', 'accepted_privacy', 'reg_date', 'last_login', 'access_token', 'refresh_token', 'token_expires',
+    'id', 'email', 'first_name', 'last_name', 'rating', 'rating_short', 'rating_long', 'rating_grp', 'pilot_rating', 'pilot_rating_short', 'pilot_rating_long', 'country', 'country_name', 'region', 'region_name', 'division', 'division_name', 'subdivision', 'subdivision_name', 'atc_active', 'accepted_privacy', 'reg_date', 'last_login', 'access_token', 'refresh_token', 'token_expires',
 ])]
 #[Hidden([
     'remember_token',
@@ -67,9 +67,13 @@ class User extends Authenticatable implements OAuthenticatable
             'pilot_rating_short' => $member->pilotRatingShort,
             'pilot_rating_long' => $member->pilotRatingLong,
             'country' => $member->country,
+            'country_name' => $member->countryName,
             'region' => $member->region,
+            'region_name' => $member->regionName,
             'division' => $member->division,
+            'division_name' => $member->divisionName,
             'subdivision' => $member->subdivision,
+            'subdivision_name' => $member->subdivisionName,
         ]);
     }
 

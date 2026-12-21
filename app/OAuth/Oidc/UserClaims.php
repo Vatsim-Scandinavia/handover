@@ -71,9 +71,8 @@ class UserClaims
 
     /**
      * The user API's vatsim block as a claim. Fields with no value are left out,
-     * and so is an entry with no fields. The user API's region, division and
-     * subdivision names are placeholders, so the claim carries only the ids.
-     * The pilot rating id is stored as a string, but the claim sends a number.
+     * and so is an entry with no fields. The pilot rating id is stored as a
+     * string, but the claim sends a number.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -82,11 +81,21 @@ class UserClaims
         $entries = [
             'rating' => ['id' => $user->rating, 'short' => $user->rating_short, 'long' => $user->rating_long],
             'pilot_rating' => ['id' => (int) $user->pilot_rating, 'short' => $user->pilot_rating_short, 'long' => $user->pilot_rating_long],
-            'region' => ['id' => $user->region],
-            'division' => ['id' => $user->division],
-            'subdivision' => ['id' => $user->subdivision],
+            'region' => $this->place($user->region, $user->region_name),
+            'division' => $this->place($user->division, $user->division_name),
+            'subdivision' => $this->place($user->subdivision, $user->subdivision_name),
         ];
 
         return array_filter(array_map(Arr::whereNotNull(...), $entries));
+    }
+
+    /**
+     * A region, division or subdivision. A name without an id is left out.
+     *
+     * @return array<string, string|null>
+     */
+    private function place(?string $id, ?string $name): array
+    {
+        return $id === null ? [] : ['id' => $id, 'name' => $name];
     }
 }

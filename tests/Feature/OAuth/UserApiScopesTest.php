@@ -38,4 +38,45 @@ class UserApiScopesTest extends TestCase
             ->assertJsonPath('data.personal.name_first', null)
             ->assertJsonPath('data.personal.name_full_cid', null);
     }
+
+    /**
+     * @param  list<string>  $names
+     */
+    #[TestWith(['country', ['Norway', 'N/A', 'N/A', 'N/A']])]
+    #[TestWith(['vatsim_details', ['N/A', 'Europe, Middle East and Africa', 'Europe (except UK)', 'Scandinavia']])]
+    #[TestWith(['email', ['N/A', 'N/A', 'N/A', 'N/A']])]
+    public function test_a_stored_name_is_released_with_the_scope_of_its_id(string $scope, array $names): void
+    {
+        $user = User::factory()->create([
+            'country_name' => 'Norway',
+            'region_name' => 'Europe, Middle East and Africa',
+            'division_name' => 'Europe (except UK)',
+            'subdivision_name' => 'Scandinavia',
+        ]);
+        Passport::actingAs($user, [$scope]);
+
+        $this->assertSame($names, $this->placeNames());
+    }
+
+    public function test_a_name_that_is_not_stored_reads_as_not_available(): void
+    {
+        Passport::actingAs(User::factory()->create(), ['country', 'vatsim_details']);
+
+        $this->assertSame(['N/A', 'N/A', 'N/A', 'N/A'], $this->placeNames());
+    }
+
+    /**
+     * @return list<mixed> country, region, division and subdivision
+     */
+    private function placeNames(): array
+    {
+        $response = $this->getJson('/api/user')->assertOk();
+
+        return [
+            $response->json('data.personal.country.name'),
+            $response->json('data.vatsim.region.name'),
+            $response->json('data.vatsim.division.name'),
+            $response->json('data.vatsim.subdivision.name'),
+        ];
+    }
 }

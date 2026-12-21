@@ -27,14 +27,14 @@ Accept: application/json
       "name_full": "Jane Doe",
       "name_full_cid": "Jane Doe (1234567)",
       "email": "jane@example.org",
-      "country": { "id": "NO", "name": "N/A" }
+      "country": { "id": "NO", "name": "Norway" }
     },
     "vatsim": {
       "rating": { "id": 3, "short": "S2", "long": "Tower Controller" },
       "pilotrating": { "id": "0", "short": "P0", "long": "No Pilot Rating" },
-      "region": { "id": "EMEA", "name": "N/A" },
-      "division": { "id": "EUD", "name": "N/A" },
-      "subdivision": { "id": "SCA", "name": "N/A" }
+      "region": { "id": "EMEA", "name": "Europe, Middle East and Africa" },
+      "division": { "id": "EUD", "name": "Europe (except UK)" },
+      "subdivision": { "id": "SCA", "name": "Scandinavia" }
     },
     "oauth": { "token_valid": "true" },
     "groups": []
@@ -48,19 +48,21 @@ The values above are examples.
 
 Every field is always present, except `groups`.
 A field is `null` when the token lacks the [scope](../integrations/clients.md#scopes) for it.
+The `name` fields under `country`, `region`, `division` and `subdivision` are the exception. See the notes below.
 
 | Field | Scope |
 | ----- | ----- |
 | `cid` | none, always set |
 | `personal.name_first`, `name_last`, `name_full`, `name_full_cid` | `full_name` or `profile` |
 | `personal.email` | `email` |
-| `personal.country.id` | `country` |
-| `vatsim.rating`, `pilotrating`, `region.id`, `division.id`, `subdivision.id` | `vatsim_details` |
+| `personal.country.id`, `country.name` | `country` |
+| `vatsim.rating`, `pilotrating`, `region`, `division`, `subdivision` | `vatsim_details` |
 | `groups` | `groups`. The key is missing without it |
 
 Notes:
 
-- Every `name` field under `country`, `region`, `division` and `subdivision` is always `"N/A"`.
+- A `name` field under `country`, `region`, `division` or `subdivision` is always a string. It is `"N/A"` when the token lacks the scope or Handover has no name stored.
+- Members who signed in before the upgrade to 4.0.0 have no names stored. They get names at their next sign-in, or at the daily refresh if Handover holds a refresh token for them.
 - `oauth.token_valid` is always the string `"true"`. Handover rejects invalid tokens before it builds a response.
 
 ## Groups

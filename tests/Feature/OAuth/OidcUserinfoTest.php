@@ -9,7 +9,6 @@ use App\Models\GroupAttributeDefinition;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
-use Laravel\Passport\Client;
 use Tests\Concerns\RunsOAuthFlows;
 use Tests\TestCase;
 
@@ -71,17 +70,6 @@ class OidcUserinfoTest extends TestCase
         $this->assertSame([], $claims['group_details']);
     }
 
-    public function test_groups_are_left_out_without_the_groups_scope(): void
-    {
-        $user = User::factory()->create();
-        Group::factory()->create()->members()->attach($user->id);
-
-        $claims = $this->claimsFor($user, 'openid profile');
-
-        $this->assertArrayNotHasKey('groups', $claims);
-        $this->assertArrayNotHasKey('group_details', $claims);
-    }
-
     public function test_it_returns_only_sub_for_the_openid_scope_alone(): void
     {
         $user = User::factory()->create();
@@ -114,8 +102,11 @@ class OidcUserinfoTest extends TestCase
             'pilot_rating_short' => 'PPL',
             'pilot_rating_long' => 'Private Pilot License',
             'region' => 'EMEA',
+            'region_name' => 'Europe, Middle East and Africa',
             'division' => 'EUD',
+            'division_name' => 'Europe (except UK)',
             'subdivision' => 'SCA',
+            'subdivision_name' => 'Scandinavia',
             'country' => 'NO',
         ]);
 
@@ -124,11 +115,21 @@ class OidcUserinfoTest extends TestCase
         $this->assertSame([
             'rating' => ['id' => 3, 'short' => 'S2', 'long' => 'Tower Controller'],
             'pilot_rating' => ['id' => 1, 'short' => 'PPL', 'long' => 'Private Pilot License'],
-            'region' => ['id' => 'EMEA'],
-            'division' => ['id' => 'EUD'],
-            'subdivision' => ['id' => 'SCA'],
+            'region' => ['id' => 'EMEA', 'name' => 'Europe, Middle East and Africa'],
+            'division' => ['id' => 'EUD', 'name' => 'Europe (except UK)'],
+            'subdivision' => ['id' => 'SCA', 'name' => 'Scandinavia'],
         ], $claims['vatsim']);
         $this->assertArrayNotHasKey('country', $claims);
+    }
+
+    public function test_a_name_without_an_id_is_left_out(): void
+    {
+        $user = User::factory()->create(['subdivision' => null, 'subdivision_name' => 'Scandinavia']);
+
+        $vatsim = $this->claimsFor($user, 'openid vatsim_details')['vatsim'];
+
+        $this->assertIsArray($vatsim);
+        $this->assertArrayNotHasKey('subdivision', $vatsim);
     }
 
     public function test_country_releases_the_country_claim(): void
@@ -139,12 +140,14 @@ class OidcUserinfoTest extends TestCase
         $this->assertArrayNotHasKey('vatsim', $claims);
     }
 
-    public function test_other_scopes_release_neither_claim(): void
+    public function test_the_other_scopes_release_no_vatsim_country_or_group_claims(): void
     {
-        $claims = $this->claimsFor(User::factory()->create(['country' => 'NO']), 'openid profile email groups full_name');
+        $user = User::factory()->create(['country' => 'NO']);
+        Group::factory()->create()->members()->attach($user->id);
 
-        $this->assertArrayNotHasKey('vatsim', $claims);
-        $this->assertArrayNotHasKey('country', $claims);
+        $claims = $this->claimsFor($user, 'openid profile email full_name');
+
+        $this->assertSame([], Arr::only($claims, ['vatsim', 'country', 'groups', 'group_details']));
     }
 
     public function test_missing_values_are_left_out(): void
@@ -189,10 +192,5 @@ class OidcUserinfoTest extends TestCase
         $this->assertSame(Arr::only($idToken, $names), Arr::only($userinfo, $names));
 
         return $userinfo;
-    }
-
-    private function oidcClient(): Client
-    {
-        return $this->makeClientAllowing(['openid', 'profile', 'email', 'groups', 'full_name', 'vatsim_details', 'country']);
     }
 }

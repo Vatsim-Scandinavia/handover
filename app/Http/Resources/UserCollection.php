@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Services\GroupMembershipResolver;
+use App\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
@@ -24,27 +25,32 @@ class UserCollection extends JsonResource
      */
     public function toArray($request)
     {
+        /** @var User $user */
+        $user = $this->resource;
+
         // profile is OpenID Connect's counterpart of full_name. See docs/adr/0004-scope-model.md.
-        $showName = $this->tokenCan('full_name') || $this->tokenCan('profile');
+        $showName = $user->tokenCan('full_name') || $user->tokenCan('profile');
+        $showCountry = $user->tokenCan('country');
+        $showVatsim = $user->tokenCan('vatsim_details');
 
         return [
 
-            'cid' => $this->id,
+            'cid' => $user->id,
 
             'personal' => [
-                'name_first' => $showName ? $this->first_name : null,
+                'name_first' => $showName ? $user->first_name : null,
 
-                'name_last' => $showName ? $this->last_name : null,
+                'name_last' => $showName ? $user->last_name : null,
 
-                'name_full' => $showName ? $this->full_name : null,
+                'name_full' => $showName ? $user->full_name : null,
 
-                'name_full_cid' => $showName ? "{$this->full_name} ({$this->id})" : null,
+                'name_full_cid' => $showName ? "{$user->full_name} ({$user->id})" : null,
 
-                'email' => ($this->tokenCan('email')) ? $this->email : null,
+                'email' => $user->tokenCan('email') ? $user->email : null,
 
                 'country' => [
-                    'id' => ($this->tokenCan('country')) ? $this->country : null,
-                    'name' => 'N/A',
+                    'id' => $showCountry ? $user->country : null,
+                    'name' => ($showCountry ? $user->country_name : null) ?? 'N/A',
                 ],
 
             ],
@@ -52,30 +58,30 @@ class UserCollection extends JsonResource
             'vatsim' => [
 
                 'rating' => [
-                    'id' => ($this->tokenCan('vatsim_details')) ? $this->rating : null,
-                    'short' => ($this->tokenCan('vatsim_details')) ? $this->rating_short : null,
-                    'long' => ($this->tokenCan('vatsim_details')) ? $this->rating_long : null,
+                    'id' => $showVatsim ? $user->rating : null,
+                    'short' => $showVatsim ? $user->rating_short : null,
+                    'long' => $showVatsim ? $user->rating_long : null,
                 ],
 
                 'pilotrating' => [
-                    'id' => ($this->tokenCan('vatsim_details')) ? $this->pilot_rating : null,
-                    'short' => ($this->tokenCan('vatsim_details')) ? $this->pilot_rating_short : null,
-                    'long' => ($this->tokenCan('vatsim_details')) ? $this->pilot_rating_long : null,
+                    'id' => $showVatsim ? $user->pilot_rating : null,
+                    'short' => $showVatsim ? $user->pilot_rating_short : null,
+                    'long' => $showVatsim ? $user->pilot_rating_long : null,
                 ],
 
                 'region' => [
-                    'id' => ($this->tokenCan('vatsim_details')) ? $this->region : null,
-                    'name' => 'N/A',
+                    'id' => $showVatsim ? $user->region : null,
+                    'name' => ($showVatsim ? $user->region_name : null) ?? 'N/A',
                 ],
 
                 'division' => [
-                    'id' => ($this->tokenCan('vatsim_details')) ? $this->division : null,
-                    'name' => 'N/A',
+                    'id' => $showVatsim ? $user->division : null,
+                    'name' => ($showVatsim ? $user->division_name : null) ?? 'N/A',
                 ],
 
                 'subdivision' => [
-                    'id' => ($this->tokenCan('vatsim_details')) ? $this->subdivision : null,
-                    'name' => 'N/A',
+                    'id' => $showVatsim ? $user->subdivision : null,
+                    'name' => ($showVatsim ? $user->subdivision_name : null) ?? 'N/A',
                 ],
 
             ],
@@ -94,8 +100,8 @@ class UserCollection extends JsonResource
             ],
 
             'groups' => $this->when(
-                $this->tokenCan('groups'),
-                fn (): Collection => GroupResource::forMembership($this->groups->effectiveMembership($this->resource))
+                $user->tokenCan('groups'),
+                fn (): Collection => GroupResource::forMembership($this->groups->effectiveMembership($user))
             ),
         ];
     }

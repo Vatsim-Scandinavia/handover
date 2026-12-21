@@ -28,6 +28,10 @@ final readonly class Member
         public string $region,
         public ?string $division,
         public ?string $subdivision,
+        public ?string $countryName,
+        public ?string $regionName,
+        public ?string $divisionName,
+        public ?string $subdivisionName,
     ) {}
 
     /**
@@ -63,6 +67,10 @@ final readonly class Member
             region: self::string($data, 'vatsim.region.id'),
             division: self::nullableString($data, 'vatsim.division.id'),
             subdivision: self::nullableString($data, 'vatsim.subdivision.id'),
+            countryName: self::nullableString($data, 'personal.country.name'),
+            regionName: self::nullableString($data, 'vatsim.region.name'),
+            divisionName: self::nullableString($data, 'vatsim.division.name'),
+            subdivisionName: self::nullableString($data, 'vatsim.subdivision.name'),
         );
     }
 

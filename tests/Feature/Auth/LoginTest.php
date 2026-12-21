@@ -76,9 +76,30 @@ class LoginTest extends TestCase
         $this->assertSame('Ola', $user->first_name);
         $this->assertSame(5, $user->rating);
         $this->assertSame('SCA', $user->subdivision);
+        $this->assertSame('Norway', $user->country_name);
+        $this->assertSame('Europe, Middle East and Africa', $user->region_name);
+        $this->assertSame('Europe (except UK)', $user->division_name);
+        $this->assertSame('Scandinavia', $user->subdivision_name);
         $this->assertSame('vatsim-access', $user->access_token);
         $this->assertSame('vatsim-refresh', $user->refresh_token);
         $this->assertEqualsWithDelta(time() + 3600, $user->token_expires, 5);
+    }
+
+    public function test_signing_in_clears_a_name_vatsim_no_longer_sends(): void
+    {
+        $user = User::factory()->create(['subdivision' => 'SCA', 'subdivision_name' => 'Scandinavia']);
+        $this->fakeVatsim(
+            $this->vatsimTokenResponse(),
+            $this->vatsimUserResponse($user->id, ['subdivision' => ['id' => null, 'name' => null]]),
+        );
+
+        $this->withSession(['oauthstate' => 'state'])
+            ->get('/login?code=abc&state=state')
+            ->assertRedirect(route('landing'));
+
+        $user->refresh();
+        $this->assertNull($user->subdivision);
+        $this->assertNull($user->subdivision_name);
     }
 
     public function test_a_new_member_accepts_the_privacy_policy_before_being_stored(): void
