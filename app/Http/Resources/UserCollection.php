@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use App\Models\Group;
 use App\Services\GroupMembershipResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 class UserCollection extends JsonResource
 {
@@ -93,19 +93,7 @@ class UserCollection extends JsonResource
 
             'groups' => $this->when(
                 $this->tokenCan('groups'),
-                function () {
-                    $map = $this->groups->effectiveMembership($this->resource);
-                    if ($map === []) {
-                        return [];
-                    }
-
-                    return Group::query()->whereIn('id', array_keys($map))
-                        ->with('tags', 'attributeValues.definition')
-                        ->orderBy('name')
-                        ->get()
-                        ->map(fn (Group $g): GroupResource => new GroupResource($g, direct: $map[$g->id] === null))
-                        ->values();
-                }
+                fn (): Collection => GroupResource::forMembership($this->groups->effectiveMembership($this->resource))
             ),
         ];
     }

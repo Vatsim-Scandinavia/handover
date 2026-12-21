@@ -88,7 +88,7 @@ It includes groups the member inherits through [member groups](../groups.md#memb
 | `name` | Display name |
 | `direct` | `true` for direct membership, `false` for inherited membership |
 | `tags` | Free-form tags |
-| `attributes` | Key/value pairs from the attribute definitions |
+| `attributes` | Key/value pairs from the attribute definitions. An empty array (`[]`) when the group has none |
 
 Tags and attributes carry no stability promise.
 

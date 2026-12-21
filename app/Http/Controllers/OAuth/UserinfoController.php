@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 
 /**
  * The OpenID Connect UserInfo endpoint at /oauth/userinfo (OpenID Connect Core
- * 1.0, section 5.3). It returns the same claims as the id_token, for an access
- * token that holds the openid scope.
+ * 1.0, section 5.3), for an access token that holds the openid scope. It returns
+ * the same claims as the id_token, plus group_details.
  */
 class UserinfoController extends Controller
 {
@@ -28,7 +28,7 @@ class UserinfoController extends Controller
         }
 
         return response()->json(
-            ['sub' => (string) $user->getKey()] + $claims->forScopes($user, $token->oauth_scopes),
+            ['sub' => (string) $user->getKey()] + $claims->forScopes($user, $token->oauth_scopes, groupDetails: true),
             options: JSON_UNESCAPED_SLASHES,
         );
     }

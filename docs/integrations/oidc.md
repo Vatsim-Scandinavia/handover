@@ -42,7 +42,7 @@ If the service cannot read discovery, configure it with these settings instead:
 ## Scopes and claims
 
 Request `openid` together with the scopes for the claims the service needs.
-The ID token and the UserInfo endpoint return the same claims.
+The ID token and the UserInfo endpoint return the same claims. The UserInfo endpoint adds `group_details`.
 
 | Scope | Claims |
 | ----- | ------ |
@@ -51,7 +51,7 @@ The ID token and the UserInfo endpoint return the same claims.
 | `email` | `email` |
 | `vatsim_details` | `vatsim`: the member's ratings, region, division and subdivision, see [VATSIM details](#vatsim-details) |
 | `country` | `country`: the member's country of residence, as a two-letter ISO 3166-1 code such as `NO` |
-| `groups` | `groups`: the IDs of the member's groups, see [groups](#groups) |
+| `groups` | `groups`: the IDs of the member's groups. From UserInfo, also `group_details`: each group in full. See [groups](#groups) |
 
 Handover does not send `email_verified`. Some libraries refuse to link accounts by e-mail without it. Configure the service not to require it.
 The `full_name` scope adds no claims. It applies to the user API only. Request `profile` instead.
@@ -76,14 +76,16 @@ Handover leaves out a part that has no value, such as `subdivision` for a member
 ## Groups
 
 The `groups` claim is an array of group IDs.
-Each ID is a UUID that never changes.
-The array covers every group the member belongs to, including groups they inherit through [member groups](../groups.md#member-groups-transitive-membership).
-It is empty when the member belongs to no group.
+The UserInfo endpoint also returns `group_details`, an array with each group as an object, sorted by name.
+Each object has the same fields as a group in the [user API](../reference/api.md#groups).
+
+Both arrays cover every group the member belongs to, including groups they inherit through [member groups](../groups.md#member-groups-transitive-membership).
+They are empty when the member belongs to no group.
 
 Map roles in the service from group IDs, not from group names or slugs.
 Administrators can rename a group at any time, but its ID stays the same.
 
-When the client is granted `groups`, the access token also carries a `groups` claim with the same IDs.
+When the client is granted `groups`, the access token also carries a `groups` claim with the group IDs.
 Handover sets the list when it issues the token, so it can be up to one hour out of date.
 
 ## ID token
@@ -121,7 +123,17 @@ Authorization: Bearer ACCESS_TOKEN
   "given_name": "Jane",
   "family_name": "Doe",
   "email": "jane@example.org",
-  "groups": ["0195f1d2-7c1a-7b3e-9a41-2f0c8d6e4b10"]
+  "groups": ["0195f1d2-7c1a-7b3e-9a41-2f0c8d6e4b10"],
+  "group_details": [
+    {
+      "id": "0195f1d2-7c1a-7b3e-9a41-2f0c8d6e4b10",
+      "slug": "tower-controllers",
+      "name": "Tower Controllers",
+      "direct": true,
+      "tags": ["atc"],
+      "attributes": { "discord_role": "Tower" }
+    }
+  ]
 }
 ```
 

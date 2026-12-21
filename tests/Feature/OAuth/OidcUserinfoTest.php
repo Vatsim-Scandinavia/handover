@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\OAuth;
 
 use App\Models\Group;
+use App\Models\GroupAttributeDefinition;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
@@ -28,8 +29,57 @@ class OidcUserinfoTest extends TestCase
         );
 
         $this->assertSame((string) $user->id, $idTokenClaims['sub']);
-        $this->assertEquals($idTokenClaims, $this->bearerJson('GET', '/oauth/userinfo', $tokens['access_token'])->assertOk()->json());
-        $this->assertEquals($idTokenClaims, $this->bearerJson('POST', '/oauth/userinfo', $tokens['access_token'])->assertOk()->json());
+        $get = $this->bearerJson('GET', '/oauth/userinfo', $tokens['access_token'])->assertOk()->json();
+        $this->assertIsArray($get);
+        $this->assertEquals($idTokenClaims, Arr::except($get, 'group_details'));
+        $this->assertSame($get, $this->bearerJson('POST', '/oauth/userinfo', $tokens['access_token'])->assertOk()->json());
+    }
+
+    public function test_userinfo_adds_group_details_while_groups_stays_a_list_of_ids(): void
+    {
+        $user = User::factory()->create();
+        $child = Group::factory()->create(['slug' => 'norway', 'name' => 'Norway']);
+        $parent = Group::factory()->create(['slug' => 'europe', 'name' => 'Europe']);
+        $parent->children()->attach($child->id);
+        $child->members()->attach($user->id);
+        $definition = GroupAttributeDefinition::factory()->create(['key' => 'region']);
+        foreach ([$child, $parent] as $group) {
+            $group->tags()->create(['tag' => "{$group->slug}-tag"]);
+            $group->attributeValues()->create(['attribute_definition_id' => $definition->id, 'value' => "{$group->slug}-value"]);
+        }
+        $tokens = $this->signIn($user, $this->oidcClient(), ['scope' => 'openid groups']);
+        $this->assertIsString($tokens['id_token']);
+        $this->assertIsString($tokens['access_token']);
+
+        $userinfo = $this->bearerJson('GET', '/oauth/userinfo', $tokens['access_token'])->assertOk()->assertJsonPath('group_details', [
+            ['id' => $parent->id, 'slug' => 'europe', 'name' => 'Europe', 'direct' => false, 'tags' => ['europe-tag'], 'attributes' => ['region' => 'europe-value']],
+            ['id' => $child->id, 'slug' => 'norway', 'name' => 'Norway', 'direct' => true, 'tags' => ['norway-tag'], 'attributes' => ['region' => 'norway-value']],
+        ]);
+        $this->assertEqualsCanonicalizing([$child->id, $parent->id], $userinfo->json('groups'));
+        foreach ([$tokens['id_token'], $tokens['access_token']] as $token) {
+            $claims = $this->jwtPayload($token);
+            $this->assertEqualsCanonicalizing([$child->id, $parent->id], $claims['groups']);
+            $this->assertArrayNotHasKey('group_details', $claims);
+        }
+    }
+
+    public function test_a_member_of_no_group_gets_empty_group_claims(): void
+    {
+        $claims = $this->claimsFor(User::factory()->create(), 'openid groups');
+
+        $this->assertSame([], $claims['groups']);
+        $this->assertSame([], $claims['group_details']);
+    }
+
+    public function test_groups_are_left_out_without_the_groups_scope(): void
+    {
+        $user = User::factory()->create();
+        Group::factory()->create()->members()->attach($user->id);
+
+        $claims = $this->claimsFor($user, 'openid profile');
+
+        $this->assertArrayNotHasKey('groups', $claims);
+        $this->assertArrayNotHasKey('group_details', $claims);
     }
 
     public function test_it_returns_only_sub_for_the_openid_scope_alone(): void
