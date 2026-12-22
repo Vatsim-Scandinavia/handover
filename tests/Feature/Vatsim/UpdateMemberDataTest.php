@@ -81,10 +81,14 @@ class UpdateMemberDataTest extends TestCase
         $this->assertSame('Ola', $user->first_name);
     }
 
-    public function test_a_rejected_refresh_unlinks_the_member(): void
+    /**
+     * @param  array<string, string>  $body
+     */
+    #[DataProvider('rejectedRefreshes')]
+    public function test_a_rejected_refresh_unlinks_the_member(array $body, int $status): void
     {
         $user = $this->linkedUser(['token_expires' => now()->subMinute()->timestamp]);
-        $this->fakeVatsim($this->vatsimJson(['error' => 'invalid_grant'], 400));
+        $this->fakeVatsim($this->vatsimJson($body, $status));
 
         $this->updateMemberData();
 
@@ -94,6 +98,22 @@ class UpdateMemberDataTest extends TestCase
         $this->assertNull($user->refresh_token);
         $this->assertNull($user->token_expires);
         $this->assertSame('Old', $user->first_name);
+    }
+
+    /**
+     * @return array<string, array{array<string, string>, int}>
+     */
+    public static function rejectedRefreshes(): array
+    {
+        return [
+            'RFC 6749' => [['error' => 'invalid_grant'], 400],
+            'non-standard, as VATSIM Connect answers' => [[
+                'error' => 'invalid_request',
+                'error_description' => 'The refresh token is invalid.',
+                'hint' => 'Cannot decrypt the refresh token',
+                'message' => 'The refresh token is invalid.',
+            ], 401],
+        ];
     }
 
     /**
@@ -122,6 +142,7 @@ class UpdateMemberDataTest extends TestCase
             'server error' => [fn (self $test): Response => $test->vatsimJson(['error' => 'server_error'], 503)],
             'HTML error page' => [fn (self $test): Response => new Response(502, ['Content-Type' => 'text/html'], '<h1>Bad Gateway</h1>')],
             'our client rejected' => [fn (self $test): Response => $test->vatsimJson(['error' => 'invalid_client'], 401)],
+            'our request malformed' => [fn (self $test): Response => $test->vatsimJson(['error' => 'invalid_request', 'error_description' => 'The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed.'], 400)],
         ];
     }
 

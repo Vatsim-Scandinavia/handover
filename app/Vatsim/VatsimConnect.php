@@ -52,14 +52,29 @@ final readonly class VatsimConnect
             /** @var AccessToken */
             return $this->provider->getAccessToken('refresh_token', ['refresh_token' => $token->getRefreshToken()]);
         } catch (IdentityProviderException $exception) {
-            // RFC 6749, section 5.2: invalid_grant covers an expired, revoked
-            // or reused refresh token.
-            if ($exception->getMessage() === 'invalid_grant') {
+            if ($this->rejectsRefreshToken($exception)) {
                 return null;
             }
 
             throw $exception;
         }
+    }
+
+    private function rejectsRefreshToken(IdentityProviderException $exception): bool
+    {
+        // The standard answer, RFC 6749 section 5.2.
+        if ($exception->getMessage() === 'invalid_grant') {
+            return true;
+        }
+
+        // NON-STANDARD: VATSIM Connect answers invalid_request (HTTP 401), as
+        // league/oauth2-server did before 9.0. RFC 6749 reserves that code for
+        // malformed requests, so only the description tells the two apart.
+        $body = $exception->getResponseBody();
+
+        return $exception->getMessage() === 'invalid_request'
+            && is_array($body)
+            && ($body['error_description'] ?? null) === 'The refresh token is invalid.';
     }
 
     /**
