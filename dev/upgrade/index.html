@@ -1455,6 +1455,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#handover-needs-php-84-or-85" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Handover needs PHP 8.4 or 8.5
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#client-secrets-are-hashed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1709,6 +1720,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#handover-needs-php-84-or-85" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Handover needs PHP 8.4 or 8.5
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#client-secrets-are-hashed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1941,7 +1963,8 @@ For details, see <a href="#token-lifetimes-are-shorter">token lifetimes are shor
 <li>
 <p>Change the image tag from <code>:v3</code> to <code>:v4</code>, pull it, and recreate the container.
    The floating <code>:v3</code> tag never moves to 4.0.0, so you must change it.
-   On start, the container imports <code>oauth-private.key</code> into <code>oauth-keys/</code>. For details, see <a href="#signing-keys-move-to-a-key-store">signing keys move to a key store</a>.</p>
+   On start, the container imports <code>oauth-private.key</code> into <code>oauth-keys/</code>. For details, see <a href="#signing-keys-move-to-a-key-store">signing keys move to a key store</a>.
+   If you run Handover without the container, <a href="#handover-needs-php-84-or-85">upgrade PHP</a> before you install the new version.</p>
 </li>
 <li>
 <p>Apply the database changes:</p>
@@ -2004,6 +2027,13 @@ The restore removes every client created after the upgrade, together with its to
 Clients created after the upgrade have UUID IDs, which 3.x cannot store.
 To keep such a client, create it again in 3.x and give the service its new ID and secret.</p>
 <h3 id="what-changed">What changed<a class="headerlink" href="#what-changed" title="Permanent link">&para;</a></h3>
+<h4 id="handover-needs-php-84-or-85">Handover needs PHP 8.4 or 8.5<a class="headerlink" href="#handover-needs-php-84-or-85" title="Permanent link">&para;</a></h4>
+<p>Handover no longer runs on PHP 8.3.
+It now supports the same PHP versions as Control Center.</p>
+<p>If you use the Handover image, you need to do nothing. The image includes PHP 8.5.</p>
+<p>If you run Handover <a href="../installation/">without the container</a>, upgrade PHP to 8.4 or 8.5 before you install the new version.
+Upgrade it for the web server, the command line and the scheduler, and install the same PHP extensions for the new version.
+To check the command-line version, run <code>php -v</code>.</p>
 <h4 id="client-secrets-are-hashed">Client secrets are hashed<a class="headerlink" href="#client-secrets-are-hashed" title="Permanent link">&para;</a></h4>
 <p>Passport 13 hashes client secrets by default.
 3.x stored them in plain text, which is why the manual <code>passport:hash</code> step exists.</p>
@@ -2172,7 +2202,7 @@ They'll be better off on the specific page in question.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 24, 2026 21:57:53 UTC">November 24, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 23:17:20 UTC">December 22, 2026</span>
   </span>
 
     
