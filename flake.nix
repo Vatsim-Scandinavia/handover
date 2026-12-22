@@ -1,5 +1,5 @@
 {
-  description = "VATSIM Scandinavia Handover – Laravel dev environment with PHP 8.4/8.5, MySQL, and Node.js";
+  description = "VATSIM Scandinavia Handover – Laravel dev environment with PHP 8.4/8.5/8.6, MySQL, and Node.js";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -27,7 +27,7 @@
 
     mkDevShell = system: let
       pkgs = pkgsFor system;
-      desiredPhpVersions = [ "84" "85" ];
+      desiredPhpVersions = [ "84" "85" "86" ];
       availablePhpVersions = builtins.filter (version: builtins.hasAttr "php${version}" pkgs) desiredPhpVersions;
       defaultPhpVersion = lib.last availablePhpVersions;
       mkPhpVersion = version: let

@@ -16,7 +16,7 @@ We recommend running it with Docker, for example through [Portainer](https://www
 
 - A web server that can host PHP websites, such as Apache or Nginx.
 - A MySQL database.
-- PHP and extensions that meet the [Laravel 13 requirements](https://laravel.com/docs/13.x/deployment). Handover needs PHP 8.4 or 8.5.
+- PHP and extensions that meet the [Laravel 13 requirements](https://laravel.com/docs/13.x/deployment). Handover needs PHP 8.4, 8.5 or 8.6.
 - You build the Composer and npm dependencies yourself, set up the scheduler, and clear caches on every update.
 
 The commands on this site assume your container is named `handover`.
