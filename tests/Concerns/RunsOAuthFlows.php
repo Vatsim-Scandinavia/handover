@@ -133,7 +133,7 @@ trait RunsOAuthFlows
         $this->assertNotNull($jwk, "The JWKS has no key with kid {$kid}.");
 
         $publicKey = PublicKeyLoader::load(json_encode($jwk))->toString('PKCS8');
-        $token = (new Parser(new JoseEncoder))->parse($jwt);
+        $token = new Parser(new JoseEncoder)->parse($jwt);
 
         $this->assertTrue(
             (new Validator)->validate($token, new SignedWith(new Sha256, InMemory::plainText($publicKey))),

@@ -70,6 +70,7 @@ The container also moves the OAuth signing key into a key store that supports [k
 3. Change the image tag from `:v3` to `:v4`, pull it, and recreate the container.
    The floating `:v3` tag never moves to 4.0.0, so you must change it.
    On start, the container imports `oauth-private.key` into `oauth-keys/`. For details, see [signing keys move to a key store](#signing-keys-move-to-a-key-store).
+   If you run Handover without the container, [upgrade PHP](#handover-needs-php-84-or-85) before you install the new version.
 4. Apply the database changes:
 
     ```sh
@@ -135,6 +136,17 @@ Clients created after the upgrade have UUID IDs, which 3.x cannot store.
 To keep such a client, create it again in 3.x and give the service its new ID and secret.
 
 ### What changed
+
+#### Handover needs PHP 8.4 or 8.5 { #handover-needs-php-84-or-85 }
+
+Handover no longer runs on PHP 8.3.
+It now supports the same PHP versions as Control Center.
+
+If you use the Handover image, you need to do nothing. The image includes PHP 8.5.
+
+If you run Handover [without the container](installation.md), upgrade PHP to 8.4 or 8.5 before you install the new version.
+Upgrade it for the web server, the command line and the scheduler, and install the same PHP extensions for the new version.
+To check the command-line version, run `php -v`.
 
 #### Client secrets are hashed
 

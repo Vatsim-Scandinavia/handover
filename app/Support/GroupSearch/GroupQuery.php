@@ -32,13 +32,7 @@ class GroupQuery
     /** Whether the query already holds a term, however the user wrote it. */
     public function has(Term $term): bool
     {
-        foreach ($this->terms as $t) {
-            if ($t->is($term)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->terms, fn (Term $t): bool => $t->is($term));
     }
 
     /** The query string with one more term. */

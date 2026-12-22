@@ -37,7 +37,7 @@ final readonly class IdTokenHint
     public static function verify(string $jwt, SigningKeyStore $keys): ?self
     {
         try {
-            $token = (new Parser(new JoseEncoder))->parse($jwt);
+            $token = new Parser(new JoseEncoder)->parse($jwt);
         } catch (JwtException) {
             return null;
         }

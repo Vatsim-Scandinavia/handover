@@ -36,7 +36,7 @@ class Cors
     public function handle(Request $request, Closure $next, string $allow): Response
     {
         if ($allow === 'any') {
-            return (new CorsService(['allowedOrigins' => ['*']]))->addActualRequestHeaders($next($request), $request);
+            return new CorsService(['allowedOrigins' => ['*']])->addActualRequestHeaders($next($request), $request);
         }
 
         $response = $request->headers->has('Origin') ? $this->forClient($request, $next, $allow) : $next($request);

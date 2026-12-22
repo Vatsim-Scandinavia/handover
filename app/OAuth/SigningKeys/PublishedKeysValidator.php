@@ -37,7 +37,7 @@ class PublishedKeysValidator implements AuthorizationValidatorInterface
         }
 
         try {
-            $kid = (new Parser(new JoseEncoder))->parse($jwt)->headers()->get('kid');
+            $kid = new Parser(new JoseEncoder)->parse($jwt)->headers()->get('kid');
         } catch (JwtException $e) {
             throw OAuthServerException::accessDenied($e->getMessage(), null, $e);
         }
