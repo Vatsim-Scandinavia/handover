@@ -26,7 +26,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::namespace('Auth')->group(function (): void {
     Route::get('/login', 'LoginController@login')->middleware('guest')->name('login');
-    Route::get('/validate', 'LoginController@validateLogin')->middleware('guest');
 });
 
 // The end session endpoint, next to Passport's /oauth routes. It needs the session, so it lives here.

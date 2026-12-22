@@ -10,7 +10,6 @@ use App\Vatsim\IncompleteConsent;
 use App\Vatsim\Member;
 use App\Vatsim\VatsimConnect;
 use Carbon\Carbon;
-use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
@@ -23,8 +22,6 @@ use League\OAuth2\Client\Token\AccessToken;
 
 class LoginController extends Controller
 {
-    use AuthenticatesUsers;
-
     public function __construct(private readonly VatsimConnect $vatsim) {}
 
     public function login(Request $request)
