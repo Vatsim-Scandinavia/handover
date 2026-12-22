@@ -175,13 +175,13 @@ parameters:
 			path: app/Http/Controllers/GroupAttributeDefinitionController.php
 
 		-
-			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\GroupAttributeDefinition\>\:\:create\(\) expects array\<string, mixed\>, mixed given\.$#'
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\GroupAttributeDefinition\>\:\:create\(\) expects array\<string, mixed\>, array given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/GroupAttributeDefinitionController.php
 
 		-
-			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<string, mixed\>, mixed given\.$#'
+			message: '#^Parameter \#1 \$attributes of method Illuminate\\Database\\Eloquent\\Model\:\:update\(\) expects array\<string, mixed\>, array given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/GroupAttributeDefinitionController.php
@@ -242,36 +242,6 @@ parameters:
 
 		-
 			message: '#^Cannot access offset ''manager'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/GroupManagerRuleController.php
-
-		-
-			message: '#^Cannot access offset ''manager_group_id'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: app/Http/Controllers/GroupManagerRuleController.php
-
-		-
-			message: '#^Cannot access offset ''target_attribute_key'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/GroupManagerRuleController.php
-
-		-
-			message: '#^Cannot access offset ''target_attribute_value'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/GroupManagerRuleController.php
-
-		-
-			message: '#^Cannot access offset ''target_tag'' on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Http/Controllers/GroupManagerRuleController.php
-
-		-
-			message: '#^Cannot access offset ''type'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: app/Http/Controllers/GroupManagerRuleController.php
@@ -391,18 +361,6 @@ parameters:
 			path: app/Http/Controllers/OAuth/UserinfoController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Passport\\Client\:\:\$grant_types\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/OAuthClientController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Passport\\Client\:\:\$redirect_uris\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/OAuthClientController.php
-
-		-
 			message: '#^Access to an undefined property Laravel\\Passport\\Client\:\:\$policy\.$#'
 			identifier: property.notFound
 			count: 1
@@ -439,26 +397,14 @@ parameters:
 			path: app/Http/Controllers/OAuthClientController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\OAuthClientController\:\:present\(\) should return array\{id\: string, name\: string, confidential\: bool, redirect_uris\: array\<string\>, grant_types\: array\<string\>, allowed_scopes\: array\<string\>, allowed_origins\: array\<string\>, post_logout_redirect_uris\: array\<string\>, \.\.\.\} but returns array\{id\: string, name\: string, confidential\: bool, redirect_uris\: mixed, grant_types\: mixed, allowed_scopes\: list\<string\>, allowed_origins\: list\<string\>, post_logout_redirect_uris\: list\<string\>, \.\.\.\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/OAuthClientController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\OAuthClientController\:\:publicClientUri\(\) return type has no signature specified for Closure\.$#'
 			identifier: missingType.callable
 			count: 1
 			path: app/Http/Controllers/OAuthClientController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\OAuthClientController\:\:validateClient\(\) should return array\{name\: string, confidential\?\: bool, redirect_uris\: array\<string\>, grant_types\?\: array\<string\>, allowed_scopes\?\: array\<string\>, allowed_origins\?\: array\<string\>, post_logout_redirect_uris\?\: array\<string\>, single_session\?\: bool, \.\.\.\} but returns mixed\.$#'
+			message: '#^Method App\\Http\\Controllers\\OAuthClientController\:\:validateClient\(\) should return array\{name\: string, confidential\?\: bool, redirect_uris\: array\<string\>, grant_types\?\: array\<string\>, allowed_scopes\?\: array\<string\>, allowed_origins\?\: array\<string\>, post_logout_redirect_uris\?\: array\<string\>, single_session\?\: bool, \.\.\.\} but returns array\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/OAuthClientController.php
-
-		-
-			message: '#^Only iterables can be unpacked, mixed given\.$#'
-			identifier: arrayUnpacking.nonIterable
 			count: 1
 			path: app/Http/Controllers/OAuthClientController.php
 
@@ -741,6 +687,12 @@ parameters:
 		-
 			message: '#^Cannot call method values\(\) on mixed\.$#'
 			identifier: method.nonObject
+			count: 1
+			path: app/Http/Resources/GroupResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\GroupResource\:\:toArray\(\) has parameter \$request with no type specified\.$#'
+			identifier: missingType.parameter
 			count: 1
 			path: app/Http/Resources/GroupResource.php
 
@@ -1177,24 +1129,6 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Access to an undefined property Laravel\\Passport\\Client\:\:\$redirect_uris\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/AuthorizedClients.php
-
-		-
-			message: '#^Cannot access offset 0 on mixed\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Services/AuthorizedClients.php
-
-		-
-			message: '#^Parameter \#1 \$uri of method App\\Services\\AuthorizedClients\:\:origin\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AuthorizedClients.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\GroupManagerRuleByAttribute\:\:\$target_attribute_key\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1515,7 +1449,7 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: tests/Feature/Groups/GroupManagerServiceTest.php
 
 		-
@@ -2167,19 +2101,7 @@ parameters:
 			path: tests/Feature/OAuth/ClientPolicyTest.php
 
 		-
-			message: '#^Access to an undefined property Laravel\\Passport\\Client\:\:\$grant_types\.$#'
-			identifier: property.notFound
-			count: 1
-			path: tests/Feature/OAuth/ClientSchemaMigrationTest.php
-
-		-
 			message: '#^Access to an undefined property Laravel\\Passport\\Client\:\:\$policy\.$#'
-			identifier: property.notFound
-			count: 1
-			path: tests/Feature/OAuth/ClientSchemaMigrationTest.php
-
-		-
-			message: '#^Access to an undefined property Laravel\\Passport\\Client\:\:\$redirect_uris\.$#'
 			identifier: property.notFound
 			count: 1
 			path: tests/Feature/OAuth/ClientSchemaMigrationTest.php
@@ -2893,13 +2815,13 @@ parameters:
 			path: tests/Feature/OAuth/OidcSignInTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Feature/OAuth/OidcSignInTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Feature/OAuth/OidcSignInTest.php
@@ -3847,12 +3769,6 @@ parameters:
 			path: tests/Feature/OAuthClientManagementTest.php
 
 		-
-			message: '#^Cannot access property \$id on App\\Models\\Group\|null\.$#'
-			identifier: property.nonObject
-			count: 6
-			path: tests/Feature/OAuthClientManagementTest.php
-
-		-
 			message: '#^Cannot access property \$redirect_uris on Illuminate\\Database\\Eloquent\\Collection\<int, Laravel\\Passport\\Client\>\|Laravel\\Passport\\Client\|null\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -3895,7 +3811,7 @@ parameters:
 			path: tests/Feature/OAuthClientManagementTest.php
 
 		-
-			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\(int\|string\), covariant mixed\>, mixed given\.$#'
+			message: '#^Parameter \#2 \$array of method PHPUnit\\Framework\\Assert\:\:assertArrayNotHasKey\(\) expects array\<mixed\>\|ArrayAccess\<\*, \*\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Feature/OAuthClientManagementTest.php

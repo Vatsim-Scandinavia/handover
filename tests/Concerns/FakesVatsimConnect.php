@@ -14,6 +14,7 @@ use GuzzleHttp\Psr7\Response;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\GenericProvider;
 use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 use Throwable;
 
 /**
@@ -22,7 +23,7 @@ use Throwable;
  */
 trait FakesVatsimConnect
 {
-    /** @var ArrayObject<int, array{request: RequestInterface}>|null */
+    /** @var ArrayObject<int, array{request: RequestInterface, response: ResponseInterface|null, error: mixed, options: array<mixed>}>|null */
     private ?ArrayObject $vatsimHistory = null;
 
     protected function fakeVatsim(Response|Throwable ...$responses): void
@@ -30,7 +31,7 @@ trait FakesVatsimConnect
         $history = new ArrayObject;
         $handler = HandlerStack::create(new MockHandler(array_values($responses)));
         $handler->push(Middleware::history($history));
-        /** @var ArrayObject<int, array{request: RequestInterface}> $history */
+        /** @var ArrayObject<int, array{request: RequestInterface, response: ResponseInterface|null, error: mixed, options: array<mixed>}> $history */
         $this->vatsimHistory = $history;
 
         $this->app->when(VatsimConnect::class)
