@@ -1825,6 +1825,8 @@ If a service does not use a grant type, untick it.</p>
 <p>Allowed scopes set which <a href="../../integrations/clients/#scopes">scopes</a> a client may request.
 A new client has none ticked, so you must tick at least one.
 Tick only the scopes the service needs.</p>
+<p>The form groups the scopes into <strong>OpenID Connect</strong>, <strong><abbr title="Virtual Air Traffic Simulation network">VATSIM</abbr> Connect</strong> and <strong>Handover</strong>.
+For a new service, pick from <strong>OpenID Connect</strong>, and add <code>vatsim_details</code>, <code>country</code> or <code>groups</code> only if it needs that data.</p>
 <p>If a service requests a scope that is not ticked, the sign-in fails with the <code>invalid_scope</code> error.
 If you remove a scope that a service already holds, its next token refresh fails with the <code>invalid_scope</code> error, and the member must sign in again.
 If a service requests no scopes, the sign-in fails with the <code>invalid_scope</code> error.</p>
@@ -1913,7 +1915,7 @@ They'll be better off on the specific page in question.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 22:46:59 UTC">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 22:47:22 UTC">December 21, 2026</span>
   </span>
 
     
