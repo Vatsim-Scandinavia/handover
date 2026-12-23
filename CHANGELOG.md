@@ -1,5 +1,44 @@
 # Changelog
 
+## [4.0.0-rc.2](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-rc.1...v4.0.0-rc.2) (2026-12-23)
+
+You thought this release candidate would be a *proper* release candidate? Me too. Alas, here we are.
+
+### ⚠ BREAKING CHANGES
+
+* vatsim.pilotrating.id in /api/user and /api/v1/user is a number, such as 0, not "0". A service that compares it with a string or parses it with strict types must accept a number.
+* a new client's request with no scopes fails with invalid_scope. A service that uses a new client must request its scopes by name. Clients that exist before the upgrade keep the default scopes.
+* Handover no longer runs on PHP 8.3. Installations outside the Docker image need PHP 8.4 or 8.5.
+
+### Features
+
+* add group details to the UserInfo endpoint ([d365eee](https://github.com/Vatsim-Scandinavia/handover/commit/d365eee307d7821742e80b1607e3580c83b0cec1))
+* add vatsim and country claims to OpenID Connect ([90385af](https://github.com/Vatsim-Scandinavia/handover/commit/90385afce03de848e8b54e8d893df76ed2d3bf3a))
+* require new clients to name their scopes ([3323201](https://github.com/Vatsim-Scandinavia/handover/commit/33232016e9b2462488818b29f98795e41fcc6838))
+* return user API names for the profile scope ([0458dbe](https://github.com/Vatsim-Scandinavia/handover/commit/0458dbea5a57f4394cb66d342557d3c736796ba0))
+
+
+### Bug Fixes
+
+* explain scope rules in the client form ([d26a154](https://github.com/Vatsim-Scandinavia/handover/commit/d26a15455fd53c18cb7edf696e3d8654936637e5))
+* return country and division names, not N/A ([96b0dc6](https://github.com/Vatsim-Scandinavia/handover/commit/96b0dc68f552db1f778543c3c92e933f2354d4b3))
+* return the pilot rating id as a number ([385b1f9](https://github.com/Vatsim-Scandinavia/handover/commit/385b1f9a9811b0208619f2ebcfd6a51c34473084))
+* sort scopes by type in the client form ([e61ff0b](https://github.com/Vatsim-Scandinavia/handover/commit/e61ff0bbe9798ad2b29d1874a46e21b825155c82))
+* unlink members on VATSIM's non-standard refresh rejection ([e703b14](https://github.com/Vatsim-Scandinavia/handover/commit/e703b145922e065addd9be4fc68c58ed8428a370))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @vitejs/plugin-vue to v6.1.2 ([#290](https://github.com/Vatsim-Scandinavia/handover/issues/290)) ([4d8b14f](https://github.com/Vatsim-Scandinavia/handover/commit/4d8b14fb8f88e1b5849732eed745227cfcc4e0d9))
+* **deps:** update dependency laravel/ui to v4.6.4 ([#286](https://github.com/Vatsim-Scandinavia/handover/issues/286)) ([d8802bc](https://github.com/Vatsim-Scandinavia/handover/commit/d8802bce42180b90a8bdfa95c1d6a353f019585a))
+* **deps:** update node.js to v26.15.1 ([#288](https://github.com/Vatsim-Scandinavia/handover/issues/288)) ([59e7ec3](https://github.com/Vatsim-Scandinavia/handover/commit/59e7ec3590d95fdb367149eac4837000c2aeaa3f))
+* update composer dependencies ([04e4df5](https://github.com/Vatsim-Scandinavia/handover/commit/04e4df5b258e202adeee7b900182f86361407184))
+
+
+### Build System
+
+* require PHP 8.4 ([25c9e5f](https://github.com/Vatsim-Scandinavia/handover/commit/25c9e5f8facaf70985e2962a88e28ea1c2adedef))
+
 ## [4.0.0-rc.1](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-beta.8...v4.0.0-rc.1) (2026-12-21)
 
 
