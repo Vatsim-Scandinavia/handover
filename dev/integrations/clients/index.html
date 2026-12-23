@@ -1605,7 +1605,8 @@
 <h1 id="connecting-a-client">Connecting a client<a class="headerlink" href="#connecting-a-client" title="Permanent link">&para;</a></h1>
 <p>Handover works like <abbr title="Virtual Air Traffic Simulation network">VATSIM</abbr> Connect.
 A service that supports <abbr title="Virtual Air Traffic Simulation network">VATSIM</abbr> Connect can use Handover by changing the URLs, the client ID and the secret.
-A service that supports OpenID Connect can use Handover's discovery, ID token and UserInfo endpoint instead. See <a href="../oidc/">OpenID Connect</a>.</p>
+For a new service, use <a href="../oidc/">OpenID Connect</a> if the service supports it.
+To move an existing service, see <a href="../oidc/#moving-from-the-user-api">moving from the user API</a>.</p>
 <h2 id="oauth-credentials">OAuth credentials<a class="headerlink" href="#oauth-credentials" title="Permanent link">&para;</a></h2>
 <p>First <a href="../../concepts/oauth-clients/">create an OAuth client</a> in Handover. Then configure the service with:</p>
 <table>
@@ -1648,7 +1649,7 @@ A service that supports OpenID Connect can use Handover's discovery, ID token an
 </table>
 <p>The callback URL of the service must exactly match one of the client's redirect URIs in Handover.</p>
 <h2 id="scopes">Scopes<a class="headerlink" href="#scopes" title="Permanent link">&para;</a></h2>
-<p>Request the scopes the service needs, separated by spaces.
+<p>Request the scopes the service needs by name, separated by spaces.
 The service may request only the scopes its client allows.
 A request for any other scope fails with the <code>invalid_scope</code> error.
 A refresh fails the same way if an administrator removes a scope that the token holds.
@@ -1744,7 +1745,7 @@ They'll be better off on the specific page in question.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 22:47:17 UTC">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 22:47:34 UTC">December 21, 2026</span>
   </span>
 
     
