@@ -2,6 +2,7 @@
 
 ## [4.0.0-rc.2](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-rc.1...v4.0.0-rc.2) (2026-12-23)
 
+You thought this release candidate would be a *proper* release candidate? Me too. Alas, here we are.
 
 ### ⚠ BREAKING CHANGES
 
