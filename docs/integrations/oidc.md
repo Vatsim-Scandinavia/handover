@@ -107,7 +107,7 @@ A service can move from the [user API](../reference/api.md), which follows VATSI
 | `personal.country.id` | `country` | `country` |
 | `personal.country.name` | `country` | none |
 | `vatsim.rating` | `vatsim_details` | `vatsim.rating` |
-| `vatsim.pilotrating` | `vatsim_details` | `vatsim.pilot_rating`, with `id` as a number |
+| `vatsim.pilotrating` | `vatsim_details` | `vatsim.pilot_rating` |
 | `vatsim.region`, `division`, `subdivision` | `vatsim_details` | `vatsim.region`, `division`, `subdivision` |
 | `groups` | `groups` | `group_details`, from UserInfo only. `groups` holds the IDs. |
 | `oauth.token_valid` | none | none, Handover rejects an invalid token |

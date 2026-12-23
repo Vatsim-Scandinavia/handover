@@ -24,7 +24,7 @@ class UserFactory extends Factory
             'rating' => 1,
             'rating_short' => 'OBS',
             'rating_long' => 'Observer',
-            'pilot_rating' => 'P0',
+            'pilot_rating' => 0,
             'pilot_rating_short' => 'P0',
             'pilot_rating_long' => 'No Pilot Rating',
             'region' => 'EUR',

@@ -71,8 +71,7 @@ class UserClaims
 
     /**
      * The user API's vatsim block as a claim. Fields with no value are left out,
-     * and so is an entry with no fields. The pilot rating id is stored as a
-     * string, but the claim sends a number.
+     * and so is an entry with no fields.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -80,7 +79,7 @@ class UserClaims
     {
         $entries = [
             'rating' => ['id' => $user->rating, 'short' => $user->rating_short, 'long' => $user->rating_long],
-            'pilot_rating' => ['id' => (int) $user->pilot_rating, 'short' => $user->pilot_rating_short, 'long' => $user->pilot_rating_long],
+            'pilot_rating' => ['id' => $user->pilot_rating, 'short' => $user->pilot_rating_short, 'long' => $user->pilot_rating_long],
             'region' => $this->place($user->region, $user->region_name),
             'division' => $this->place($user->division, $user->division_name),
             'subdivision' => $this->place($user->subdivision, $user->subdivision_name),

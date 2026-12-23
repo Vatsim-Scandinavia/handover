@@ -65,6 +65,16 @@ class UserApiScopesTest extends TestCase
         $this->assertSame(['N/A', 'N/A', 'N/A', 'N/A'], $this->placeNames());
     }
 
+    #[TestWith(['vatsim_details', 1])]
+    #[TestWith(['email', null])]
+    public function test_the_pilot_rating_id_is_a_number_or_null_without_the_scope(string $scope, ?int $id): void
+    {
+        Passport::actingAs(User::factory()->create(['pilot_rating' => 1]), [$scope]);
+
+        // assertJsonPath compares strictly, so "1" fails.
+        $this->getJson('/api/user')->assertOk()->assertJsonPath('data.vatsim.pilotrating.id', $id);
+    }
+
     /**
      * @return list<mixed> country, region, division and subdivision
      */

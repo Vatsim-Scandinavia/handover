@@ -31,7 +31,7 @@ Accept: application/json
     },
     "vatsim": {
       "rating": { "id": 3, "short": "S2", "long": "Tower Controller" },
-      "pilotrating": { "id": "0", "short": "P0", "long": "No Pilot Rating" },
+      "pilotrating": { "id": 0, "short": "P0", "long": "No Pilot Rating" },
       "region": { "id": "EMEA", "name": "Europe, Middle East and Africa" },
       "division": { "id": "EUD", "name": "Europe (except UK)" },
       "subdivision": { "id": "SCA", "name": "Scandinavia" }

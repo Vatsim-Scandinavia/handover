@@ -98,7 +98,7 @@ class OidcUserinfoTest extends TestCase
             'rating' => 3,
             'rating_short' => 'S2',
             'rating_long' => 'Tower Controller',
-            'pilot_rating' => '1',
+            'pilot_rating' => 1,
             'pilot_rating_short' => 'PPL',
             'pilot_rating_long' => 'Private Pilot License',
             'region' => 'EMEA',
@@ -153,7 +153,7 @@ class OidcUserinfoTest extends TestCase
     public function test_missing_values_are_left_out(): void
     {
         $user = User::factory()->create([
-            'pilot_rating' => '0',
+            'pilot_rating' => 0,
             'pilot_rating_short' => null,
             'pilot_rating_long' => null,
             'region' => 'EMEA',

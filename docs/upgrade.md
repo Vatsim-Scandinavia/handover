@@ -52,6 +52,11 @@ The container also moves the OAuth signing key into a key store that supports [k
     Members cannot log in to any connected service in the meantime.
     Plan the upgrade so you run it straight after the migration.
 
+!!! warning "The pilot rating ID is now a number"
+    The user API returns `vatsim.pilotrating.id` as a number, such as `0`, instead of a string.
+    Before you upgrade, check every service that reads this field.
+    For details, see [the user API returns the pilot rating ID as a number](#pilot-rating-id-is-a-number).
+
 !!! warning "Access tokens now expire after one hour"
     After the upgrade, access tokens expire after one hour and refresh tokens expire after 30 days.
     If an integration uses an access token for more than an hour, it must use its refresh token to get a new one.
@@ -86,6 +91,7 @@ The container also moves the OAuth signing key into a key store that supports [k
     - Add the columns that [OpenID Connect](#handover-supports-openid-connect) sign-ins need.
     - Add the allowed origins of [public clients](#handover-supports-public-clients).
     - Add post-logout redirect URIs for [logout](#logging-out-asks-for-confirmation).
+    - Store the pilot rating ID [as a number](#pilot-rating-id-is-a-number).
 
     If you run Handover without the container, step 3 imports nothing, and the migration imports the signing key instead.
 
@@ -165,7 +171,7 @@ See [OAuth clients](concepts/oauth-clients.md).
 
 Passport's JSON routes are gone: `/oauth/clients`, `/oauth/scopes`, `/oauth/tokens` and `/oauth/personal-access-tokens`.
 If you scripted against them, use the admin UI or the [artisan commands](reference/commands.md) instead.
-The routes your integrations use, `/oauth/authorize`, `/oauth/token` and `/api/user`, are unchanged.
+The routes your integrations use, `/oauth/authorize`, `/oauth/token` and `/api/user`, keep their paths.
 
 #### Token lifetimes are shorter
 
@@ -285,12 +291,29 @@ See [signing keys](setup/signing-keys.md).
 - Handover publishes its public keys at `/.well-known/jwks.json`.
 - `passport:keys` no longer has any effect.
 
-Services that read `/api/user` need no changes.
+The new keys need no changes in services that read `/api/user`.
 
 !!! warning "Services that check tokens with a copy of the public key"
     Some services check access tokens themselves, with a copy of `oauth-public.key`.
     They keep working after the upgrade, but fail once you [rotate the key](setup/signing-keys.md#rotate-the-signing-key).
     Before you rotate, move them to the JWKS. See [verifying access tokens](integrations/clients.md#verifying-access-tokens).
+
+#### The user API returns the pilot rating ID as a number { #pilot-rating-id-is-a-number }
+
+`vatsim.pilotrating.id` is now a number, as in VATSIM Connect. In 3.x it was a string:
+
+```json
+"pilotrating": { "id": "0", "short": "P0", "long": "No Pilot Rating" }
+```
+
+It is now:
+
+```json
+"pilotrating": { "id": 0, "short": "P0", "long": "No Pilot Rating" }
+```
+
+A service that compares the ID with a string, or parses the response with strict types, must accept a number.
+The ID is still `null` when the token lacks the `vatsim_details` scope.
 
 #### The groups API reports inherited groups
 

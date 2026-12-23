@@ -22,9 +22,8 @@ The user API, `/api/user`, is the supported VATSIM Connect stand-in. It keeps VA
 
 Two VATSIM Connect scopes now also release OpenID Connect claims:
 
-- `vatsim_details` releases a `vatsim` claim: an object with `rating`, `pilot_rating`, `region`, `division` and `subdivision`. It follows the user API's `vatsim` block, with three differences:
+- `vatsim_details` releases a `vatsim` claim: an object with `rating`, `pilot_rating`, `region`, `division` and `subdivision`. It follows the user API's `vatsim` block, with two differences:
     - The user API names the pilot rating `pilotrating`.
-    - The pilot rating's `id` is a number, like the rating's. The user API returns it as a string.
     - The claim leaves out missing values. The user API returns `null` or `"N/A"`.
 - `country` releases a `country` claim: the member's country of residence as an ISO 3166-1 alpha-2 code. It stays a separate consent, as in VATSIM Connect.
 
