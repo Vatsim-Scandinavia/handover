@@ -1593,6 +1593,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#pilot-rating-id-is-a-number" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The user API returns the pilot rating ID as a number
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-groups-api-reports-inherited-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1858,6 +1869,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#pilot-rating-id-is-a-number" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The user API returns the pilot rating ID as a number
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-groups-api-reports-inherited-groups" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1974,6 +1996,12 @@ Members cannot log in to any connected service in the meantime.
 Plan the upgrade so you run it straight after the migration.</p>
 </div>
 <div class="admonition warning">
+<p class="admonition-title">The pilot rating ID is now a number</p>
+<p>The user API returns <code>vatsim.pilotrating.id</code> as a number, such as <code>0</code>, instead of a string.
+Before you upgrade, check every service that reads this field.
+For details, see <a href="#pilot-rating-id-is-a-number">the user API returns the pilot rating ID as a number</a>.</p>
+</div>
+<div class="admonition warning">
 <p class="admonition-title">Access tokens now expire after one hour</p>
 <p>After the upgrade, access tokens expire after one hour and refresh tokens expire after 30 days.
 If an integration uses an access token for more than an hour, it must use its refresh token to get a new one.
@@ -2007,6 +2035,7 @@ For details, see <a href="#token-lifetimes-are-shorter">token lifetimes are shor
 <li>Add the columns that <a href="#handover-supports-openid-connect">OpenID Connect</a> sign-ins need.</li>
 <li>Add the allowed origins of <a href="#handover-supports-public-clients">public clients</a>.</li>
 <li>Add post-logout redirect URIs for <a href="#logging-out-asks-for-confirmation">logout</a>.</li>
+<li>Store the pilot rating ID <a href="#pilot-rating-id-is-a-number">as a number</a>.</li>
 </ul>
 <p>If you run Handover without the container, step 3 imports nothing, and the migration imports the signing key instead.</p>
 </li>
@@ -2074,7 +2103,7 @@ Handover shows a new client's secret only once, so copy it when you create the c
 See <a href="../concepts/oauth-clients/">OAuth clients</a>.</p>
 <p>Passport's JSON routes are gone: <code>/oauth/clients</code>, <code>/oauth/scopes</code>, <code>/oauth/tokens</code> and <code>/oauth/personal-access-tokens</code>.
 If you scripted against them, use the admin UI or the <a href="../reference/commands/">artisan commands</a> instead.
-The routes your integrations use, <code>/oauth/authorize</code>, <code>/oauth/token</code> and <code>/api/user</code>, are unchanged.</p>
+The routes your integrations use, <code>/oauth/authorize</code>, <code>/oauth/token</code> and <code>/api/user</code>, keep their paths.</p>
 <h4 id="token-lifetimes-are-shorter">Token lifetimes are shorter<a class="headerlink" href="#token-lifetimes-are-shorter" title="Permanent link">&para;</a></h4>
 <p>Access tokens now expire after one hour instead of one month.
 Refresh tokens now expire after 30 days instead of 100 years.
@@ -2170,13 +2199,22 @@ See <a href="../setup/signing-keys/">signing keys</a>.</p>
 <li>Handover publishes its public keys at <code>/.well-known/jwks.json</code>.</li>
 <li><code>passport:keys</code> no longer has any effect.</li>
 </ul>
-<p>Services that read <code>/api/user</code> need no changes.</p>
+<p>The new keys need no changes in services that read <code>/api/user</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Services that check tokens with a copy of the public key</p>
 <p>Some services check access tokens themselves, with a copy of <code>oauth-public.key</code>.
 They keep working after the upgrade, but fail once you <a href="../setup/signing-keys/#rotate-the-signing-key">rotate the key</a>.
 Before you rotate, move them to the JWKS. See <a href="../integrations/clients/#verifying-access-tokens">verifying access tokens</a>.</p>
 </div>
+<h4 id="pilot-rating-id-is-a-number">The user API returns the pilot rating ID as a number<a class="headerlink" href="#pilot-rating-id-is-a-number" title="Permanent link">&para;</a></h4>
+<p><code>vatsim.pilotrating.id</code> is now a number, as in <abbr title="Virtual Air Traffic Simulation network">VATSIM</abbr> Connect. In 3.x it was a string:</p>
+<div class="language-json highlight"><pre><span></span><code><span class="nt">"pilotrating"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"short"</span><span class="p">:</span><span class="w"> </span><span class="s2">"P0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"long"</span><span class="p">:</span><span class="w"> </span><span class="s2">"No Pilot Rating"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>It is now:</p>
+<div class="language-json highlight"><pre><span></span><code><span class="nt">"pilotrating"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"short"</span><span class="p">:</span><span class="w"> </span><span class="s2">"P0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"long"</span><span class="p">:</span><span class="w"> </span><span class="s2">"No Pilot Rating"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>A service that compares the ID with a string, or parses the response with strict types, must accept a number.
+The ID is still <code>null</code> when the token lacks the <code>vatsim_details</code> scope.</p>
 <h4 id="the-groups-api-reports-inherited-groups">The groups API reports inherited groups<a class="headerlink" href="#the-groups-api-reports-inherited-groups" title="Permanent link">&para;</a></h4>
 <p>Each entry in the <code>groups</code> array now has a <code>direct</code> field.
 Once you nest groups, the array also lists groups a member inherits.
@@ -2232,7 +2270,7 @@ They'll be better off on the specific page in question.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 22:46:59 UTC">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 00:08:58 UTC">December 23, 2026</span>
   </span>
 
     
