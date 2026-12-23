@@ -1763,7 +1763,7 @@ Services compare the issuer exactly, so set <code>APP_URL</code> to the public U
 </table>
 <h2 id="scopes-and-claims">Scopes and claims<a class="headerlink" href="#scopes-and-claims" title="Permanent link">&para;</a></h2>
 <p>Request <code>openid</code> together with the scopes for the claims the service needs.
-The ID token and the UserInfo endpoint return the same claims.</p>
+The ID token and the UserInfo endpoint return the same claims. The UserInfo endpoint adds <code>group_details</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1794,7 +1794,7 @@ The ID token and the UserInfo endpoint return the same claims.</p>
 </tr>
 <tr>
 <td><code>groups</code></td>
-<td><code>groups</code>: the IDs of the member's groups, see <a href="#groups">groups</a></td>
+<td><code>groups</code>: the IDs of the member's groups. From UserInfo, also <code>group_details</code>: each group in full. See <a href="#groups">groups</a></td>
 </tr>
 </tbody>
 </table>
@@ -1814,12 +1814,13 @@ Handover leaves out a claim that has no value, such as <code>family_name</code> 
 <p>Handover leaves out a part that has no value, such as <code>subdivision</code> for a member with no subdivision.</p>
 <h2 id="groups">Groups<a class="headerlink" href="#groups" title="Permanent link">&para;</a></h2>
 <p>The <code>groups</code> claim is an array of group IDs.
-Each ID is a UUID that never changes.
-The array covers every group the member belongs to, including groups they inherit through <a href="../../groups/#member-groups-transitive-membership">member groups</a>.
-It is empty when the member belongs to no group.</p>
+The UserInfo endpoint also returns <code>group_details</code>, an array with each group as an object, sorted by name.
+Each object has the same fields as a group in the <a href="../../reference/api/#groups">user API</a>.</p>
+<p>Both arrays cover every group the member belongs to, including groups they inherit through <a href="../../groups/#member-groups-transitive-membership">member groups</a>.
+They are empty when the member belongs to no group.</p>
 <p>Map roles in the service from group IDs, not from group names or slugs.
 Administrators can rename a group at any time, but its ID stays the same.</p>
-<p>When the client is granted <code>groups</code>, the access token also carries a <code>groups</code> claim with the same IDs.
+<p>When the client is granted <code>groups</code>, the access token also carries a <code>groups</code> claim with the group IDs.
 Handover sets the list when it issues the token, so it can be up to one hour out of date.</p>
 <h2 id="id-token">ID token<a class="headerlink" href="#id-token" title="Permanent link">&para;</a></h2>
 <p>The token endpoint returns an <code>id_token</code> next to the access token when the sign-in grants <code>openid</code>.
@@ -1879,7 +1880,17 @@ A refresh returns a new access token and refresh token, but no ID token.</p>
 <span class="w">  </span><span class="nt">"given_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Jane"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"family_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Doe"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"email"</span><span class="p">:</span><span class="w"> </span><span class="s2">"jane@example.org"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"0195f1d2-7c1a-7b3e-9a41-2f0c8d6e4b10"</span><span class="p">]</span>
+<span class="w">  </span><span class="nt">"groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"0195f1d2-7c1a-7b3e-9a41-2f0c8d6e4b10"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"group_details"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0195f1d2-7c1a-7b3e-9a41-2f0c8d6e4b10"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tower-controllers"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Tower Controllers"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"direct"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"tags"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"atc"</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"attributes"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"discord_role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Tower"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
 <p>An access token without the <code>openid</code> scope gets a <code>403</code> response with the <code>insufficient_scope</code> error.
@@ -1993,7 +2004,7 @@ They'll be better off on the specific page in question.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 22:47:07 UTC">December 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 22:47:12 UTC">December 21, 2026</span>
   </span>
 
     
