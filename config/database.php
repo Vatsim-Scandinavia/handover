@@ -46,7 +46,7 @@ return [
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
         ],
 
-        'mysql' => [
+        'mysql' => $mysql = [
             'driver' => 'mysql',
             'url' => env('DATABASE_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
@@ -55,6 +55,8 @@ return [
             'username' => env('DB_USERNAME', 'root'),
             'password' => env('DB_PASSWORD', 'root'),
             'unix_socket' => env('DB_SOCKET', ''),
+            // Values hold tokens and emails, and these messages reach the logs and Sentry.
+            'mask_bindings_in_exception_messages' => true,
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => env('DB_TABLE_PREFIX', ''),
@@ -65,6 +67,9 @@ return [
                 (class_exists(Mysql::class) ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
+
+        // Without this, Laravel's own default applies, which does not mask values.
+        'mariadb' => [...$mysql, 'driver' => 'mariadb'],
 
         'pgsql' => [
             'driver' => 'pgsql',
