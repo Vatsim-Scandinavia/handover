@@ -485,7 +485,9 @@ async function copySecret() {
                             <template v-else>If the service requests no scopes, it gets a token with no scopes.</template>
                         </p>
                         <fieldset v-for="group in scopeGroups" :key="group.label" class="mb-2">
-                            <legend class="form-label small fw-semibold mb-1">{{ group.label }}</legend>
+                            <legend class="form-label small fw-semibold mb-1">
+                                {{ group.label }} <span v-if="group.recommended" class="badge text-bg-secondary ms-1">Recommended</span>
+                            </legend>
                             <div v-for="scope in group.scopes" :key="scope.id" class="form-check">
                                 <input
                                     :id="`scope-${scope.id}`"
@@ -497,7 +499,6 @@ async function copySecret() {
                                 >
                                 <label class="form-check-label" :for="`scope-${scope.id}`">
                                     <code>{{ scope.id }}</code> <span class="text-muted small">{{ scope.description }}</span>
-                                    <span v-if="group.recommended" class="badge text-bg-secondary ms-1">Recommended</span>
                                 </label>
                                 <div v-if="scope.hint" :id="`scope-${scope.id}-hint`" class="text-muted small">{{ scope.hint }}</div>
                             </div>
