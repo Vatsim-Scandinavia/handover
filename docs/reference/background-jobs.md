@@ -20,5 +20,8 @@ For every member with stored VATSIM Connect tokens, `member:data`:
 2. Fetches the member from VATSIM Connect.
 3. Updates name, e-mail, ratings, country, region, division and subdivision.
 
-If the token refresh fails, Handover deletes the stored tokens.
+If VATSIM Connect rejects the refresh token, Handover deletes the stored tokens.
 The member's data then stays as it is until the next login.
+
+When VATSIM Connect sends a reply that is not JSON, Handover logs a warning
+with the status and rate-limit headers, never the content.

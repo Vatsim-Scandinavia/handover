@@ -6,7 +6,10 @@ namespace App\Providers;
 
 use App\Http\Controllers\OAuth\AuthorizationController;
 use App\OAuth\ScopeRepository;
+use App\Vatsim\LogNonJsonResponses;
 use App\Vatsim\VatsimConnect;
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
             ->needs(AbstractProvider::class)
             ->give(function (): GenericProvider {
                 $base = config()->string('vatsim_auth.base');
+                $stack = HandlerStack::create();
+                // Pushed last, so it sees 4xx and 5xx before http_errors throws.
+                $stack->push($this->app->make(LogNonJsonResponses::class));
 
                 return new GenericProvider([
                     'clientId' => config('vatsim_auth.id'),
@@ -43,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
                     'urlResourceOwnerDetails' => $base.'/api/user',
                     'scopes' => config('vatsim_auth.scopes'),
                     'scopeSeparator' => ' ',
-                ]);
+                ], ['httpClient' => new Client(['handler' => $stack])]);
             });
         $this->app->when(VatsimConnect::class)
             ->needs('$requiredScopes')
