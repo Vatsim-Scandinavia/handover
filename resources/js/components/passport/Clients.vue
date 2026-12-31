@@ -238,7 +238,7 @@ async function save() {
 /** Deletes the client open in the edit modal, once the admin confirms. */
 async function destroyEditing() {
     const client = clients.value.find((c) => c.id === form.value.id);
-    if (!client || !window.confirm(`Delete OAuth client "${client.name}"? Existing tokens will be revoked.`)) {
+    if (!client || !window.confirm(`Delete OAuth client "${client.name}"? Members can no longer sign in to the service, and it can no longer read their details. This cannot be undone.`)) {
         return;
     }
     await axios.delete(`/admin/oauth-clients/${client.id}`);
