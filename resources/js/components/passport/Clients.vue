@@ -499,7 +499,7 @@ async function copySecret() {
                     </fieldset>
                     <fieldset class="mt-3 mb-0">
                         <legend class="form-label fs-6">Required groups</legend>
-                        <p class="text-muted small mb-1">Only members of a ticked group may sign in. Tick none to admit every member.</p>
+                        <p class="text-muted small mb-1">Members of any ticked group may sign in. Tick none to admit every member.</p>
                         <div class="border rounded p-2 overflow-auto" style="max-height: 12rem">
                             <p v-if="groups.length === 0" class="text-muted small mb-0">No groups yet.</p>
                             <div v-for="group in groups" :key="group.id" class="form-check">
