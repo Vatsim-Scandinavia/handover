@@ -8,10 +8,12 @@ use App\Models\Group;
 use App\Models\Passport\Client;
 use App\Models\Passport\ClientPolicy;
 use App\User;
+use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Passport\ClientRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\RunsOAuthFlows;
 use Tests\TestCase;
 
@@ -236,6 +238,59 @@ class ClientPolicyTest extends TestCase
         $this->actingAs($admin)->delete(route('groups.destroy', $group))->assertSessionHasNoErrors();
 
         $this->assertModelMissing($group);
+    }
+
+    /** @return array<string, array{Closure(User): mixed}> */
+    public static function blocks(): array
+    {
+        return [
+            'suspended' => [fn (User $user) => $user->update(['rating' => 0])],
+            'banned' => [fn (User $user) => $user->banned()->create(['reason' => 'Test'])],
+        ];
+    }
+
+    /** @param  Closure(User): mixed  $block */
+    #[DataProvider('blocks')]
+    public function test_authorize_logs_a_suspended_or_banned_member_out(Closure $block): void
+    {
+        $user = User::factory()->create();
+        $client = $this->makeClient();
+        $block($user);
+
+        $this->authorizeRequest($user, $client)->assertRedirect(route('landing'));
+
+        $this->assertGuest();
+        $this->get(route('landing'))->assertOk();
+    }
+
+    /** @param  Closure(User): mixed  $block */
+    #[DataProvider('blocks')]
+    public function test_a_refresh_fails_for_a_suspended_or_banned_member(Closure $block): void
+    {
+        $user = User::factory()->create();
+        $client = $this->makeClient();
+        /** @var array{refresh_token: string} $tokens */
+        $tokens = $this->signIn($user, $client);
+        $block($user);
+
+        $this->refresh($client, $tokens['refresh_token'])->assertBadRequest()
+            ->assertJsonPath('error', 'invalid_grant');
+    }
+
+    /** @param  Closure(User): mixed  $block */
+    #[DataProvider('blocks')]
+    public function test_a_suspended_or_banned_admin_is_refused_the_admin_pages(Closure $block): void
+    {
+        $admin = $this->memberOf(Group::factory()->admin()->create());
+        $block($admin);
+
+        foreach (['groups.index', 'admin.oauth-clients.index'] as $route) {
+            $this->actingAs($admin)->get(route($route))->assertRedirect(route('landing'));
+            $this->assertGuest();
+        }
+
+        $this->actingAs($admin)->getJson(route('admin.oauth-clients.data'))->assertForbidden();
+        $this->assertGuest();
     }
 
     private function clientRequiring(Group ...$groups): Client

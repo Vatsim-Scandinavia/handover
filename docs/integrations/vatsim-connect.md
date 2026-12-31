@@ -26,7 +26,8 @@ Handover refuses a login when the member:
 - has an inactive VATSIM account (rating -1), or
 - is banned in Handover. The member sees the reason and the `APP_OWNER_CONTACT` address.
 
-Handover also logs out members whose stored rating is 0.
+A member who is suspended or banned after logging in is logged out on their next page request.
+Handover also refuses them new tokens, including token refresh.
 
 ## Keeping data up to date
 

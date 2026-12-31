@@ -9,9 +9,9 @@ use App\Http\Middleware\CheckForMaintenanceMode;
 use App\Http\Middleware\Cors;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserMayUseHandover;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RedirectLogoutPostToGet;
-use App\Http\Middleware\SuspendedUser;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -60,6 +60,7 @@ class Kernel extends HttpKernel
             StartSession::class,
             // \Illuminate\Session\Middleware\AuthenticateSession::class,
             ShareErrorsFromSession::class,
+            EnsureUserMayUseHandover::class,
             VerifyCsrfToken::class,
             SubstituteBindings::class,
         ],
@@ -88,7 +89,6 @@ class Kernel extends HttpKernel
         'signed' => ValidateSignature::class,
         'throttle' => ThrottleRequests::class,
         'verified' => EnsureEmailIsVerified::class,
-        'suspended' => SuspendedUser::class,
         'admin' => EnsureUserIsAdmin::class,
         'cors' => Cors::class,
     ];

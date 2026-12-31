@@ -86,9 +86,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin/oauth-clients')->name('admin
     Route::post('{client}/secret', [OAuthClientController::class, 'regenerateSecret'])->name('secret');
 });
 
-Route::middleware(['suspended'])->group(function (): void {
-    Route::get('/validate/dpp', 'Controller@privacy')->name('dpp');
-    Route::post('/validate/dpp', 'Auth\LoginController@validatePrivacy')->name('dpp.accept');
+Route::get('/validate/dpp', 'Controller@privacy')->name('dpp');
+Route::post('/validate/dpp', 'Auth\LoginController@validatePrivacy')->name('dpp.accept');
 
-    Route::get('/{any?}', 'DashboardController@index')->where('any', '.*')->name('landing');
-});
+Route::get('/{any?}', 'DashboardController@index')->where('any', '.*')->name('landing');

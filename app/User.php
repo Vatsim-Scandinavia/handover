@@ -87,6 +87,12 @@ class User extends Authenticatable implements OAuthenticatable
         return $this->hasOne(BannedUser::class);
     }
 
+    /** Whether the member is neither suspended on VATSIM (rating 0) nor banned in Handover. */
+    public function mayUseHandover(): bool
+    {
+        return $this->rating !== 0 && ! $this->banned()->exists();
+    }
+
     /**
      * First and last name, as people see it.
      *

@@ -16,7 +16,8 @@ use League\OAuth2\Server\Exception\OAuthServerException;
 
 /**
  * Applies each client's policy whenever a token is issued: the scopes it may
- * have, and, for grants with a user, its required groups.
+ * have, and, for grants with a user, its required groups. A suspended or banned
+ * member gets no token.
  */
 class ScopeRepository extends PassportScopeRepository
 {
@@ -38,7 +39,7 @@ class ScopeRepository extends PassportScopeRepository
 
         // Tokens issued earlier are not revoked. They run out on their own.
         if ($userIdentifier !== null && ! $this->admits($policy, $userIdentifier)) {
-            throw OAuthServerException::invalidGrant('The user is not in a group this client requires.');
+            throw OAuthServerException::invalidGrant('The user may not sign in to this client.');
         }
 
         return parent::finalizeScopes(
@@ -91,6 +92,9 @@ class ScopeRepository extends PassportScopeRepository
         $user = User::query()->find($userIdentifier);
 
         // Every client has a policy. Fail closed if one is missing.
-        return $policy instanceof ClientPolicy && $user !== null && $policy->admits($user, $this->groups);
+        return $policy instanceof ClientPolicy
+            && $user !== null
+            && $user->mayUseHandover()
+            && $policy->admits($user, $this->groups);
     }
 }
