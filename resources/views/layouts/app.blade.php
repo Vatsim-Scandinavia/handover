@@ -9,9 +9,9 @@
 @endsection
 
 @section('alerts')
-    @if(Session::has('error') OR isset($error))
+    @session('error')
         <div class="alert alert-danger" role="alert">
-            <i class="fa fa-lg fa-exclamation-circle"></i> {!! Session::has('error') ? Session::pull("error") : $error !!}
+            <i class="fa fa-lg fa-exclamation-circle"></i> {{ $value }}
         </div>
-    @endif
+    @endsession
 @endsection

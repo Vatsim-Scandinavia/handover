@@ -8,6 +8,7 @@ use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Concerns\FakesVatsimConnect;
 use Tests\TestCase;
@@ -46,12 +47,29 @@ class LoginTest extends TestCase
         $this->assertSame(route('login'), $query['redirect_uri']);
     }
 
-    public function test_a_callback_with_a_foreign_state_is_rejected(): void
+    /**
+     * @return array<string, array{array<string, string>, string}>
+     */
+    public static function badStates(): array
     {
-        $this->fakeVatsim();
+        return [
+            'foreign' => [['oauthstate' => 'expected'], 'forged'],
+            'empty' => [['oauthstate' => 'expected'], ''],
+            'empty, no login in progress' => [[], ''],
+        ];
+    }
 
-        $this->withSession(['oauthstate' => 'expected'])
-            ->get('/login?code=abc&state=forged')
+    /**
+     * @param  array<string, string>  $session
+     */
+    #[DataProvider('badStates')]
+    public function test_a_callback_without_the_stored_state_is_rejected(array $session, string $state): void
+    {
+        // A queued answer, so that a request to VATSIM would be recorded.
+        $this->fakeVatsim($this->vatsimTokenResponse());
+
+        $this->withSession($session)
+            ->get('/login?code=abc&state='.$state)
             ->assertRedirect('/')
             ->assertSessionHas('error');
 
@@ -136,6 +154,23 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_a_banned_member_sees_the_reason_escaped(): void
+    {
+        $user = User::factory()->create();
+        $reason = '<script>alert(1)</script>';
+        $user->banned()->create(['reason' => $reason]);
+        $this->fakeVatsim($this->vatsimTokenResponse(), $this->vatsimUserResponse($user->id));
+
+        $this->withSession(['oauthstate' => 'state'])
+            ->followingRedirects()
+            ->get('/login?code=abc&state=state')
+            ->assertSee($reason)
+            ->assertDontSee($reason, false)
+            ->assertSee(config()->string('app.owner_contact'));
+
+        $this->assertGuest();
+    }
+
     public function test_accepting_the_privacy_policy_requires_a_vatsim_login(): void
     {
         $this->post(route('dpp.accept'))
@@ -159,14 +194,15 @@ class LoginTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_a_rejected_code_is_reported(): void
+    public function test_a_rejected_code_does_not_show_the_exception(): void
     {
-        $this->fakeVatsim($this->vatsimJson(['error' => 'invalid_grant', 'message' => 'Code expired'], 400));
+        $this->fakeVatsim($this->vatsimJson(['error' => 'secret_vatsim_detail'], 400));
 
         $this->withSession(['oauthstate' => 'state'])
+            ->followingRedirects()
             ->get('/login?code=abc&state=state')
-            ->assertRedirect('/')
-            ->assertSessionHas('error');
+            ->assertSee('alert-danger')
+            ->assertDontSee('secret_vatsim_detail');
 
         $this->assertGuest();
     }

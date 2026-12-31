@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
 
 class LoginController extends Controller
@@ -32,7 +31,9 @@ class LoginController extends Controller
 
             return redirect()->away($url);
         }
-        if ($request->input('state') !== session()->pull('oauthstate')) {
+        $state = session()->pull('oauthstate');
+        // Without a stored state, an empty one (null) would match.
+        if ($state === null || $request->input('state') !== $state) {
             return redirect()->to('/')->withError('Login state mismatch error. Please try again. If this persists, please contact technical department.');
         }
 
@@ -43,12 +44,10 @@ class LoginController extends Controller
     {
         try {
             $accessToken = $this->vatsim->exchangeCode($request->string('code')->value());
-        } catch (IdentityProviderException $e) {
-            return redirect()->to('/')->withError('Authentication error: '.$e->getMessage());
         } catch (\Exception $e) {
             Log::error('OAuth token exchange failed: '.$e::class.' '.$e->getMessage());
 
-            return redirect()->to('/')->withError('Authentication error: '.$e->getMessage());
+            return redirect()->to('/')->withError('We could not log you in with VATSIM. Please try again. If this persists, please contact the technical department.');
         }
 
         try {
@@ -58,17 +57,17 @@ class LoginController extends Controller
         }
 
         if ($member->isSuspended()) {
-            return to_route('landing')->withError('<b>Login denied.</b><br>Login was denied because you are suspended from VATSIM.');
+            return to_route('landing')->withError('Login denied because you are suspended from VATSIM.');
         }
 
         if ($member->isInactive()) {
-            return to_route('landing')->withError('<b>Login denied.</b><br>Login was denied because your account is inactive.');
+            return to_route('landing')->withError('Login denied because your account is inactive.');
         }
 
         $user = User::query()->find($member->cid);
 
         if ($user && $user->banned) {
-            return to_route('landing')->withError('<br>Login denied</br><br>User '.$user->id.' has been banned in '.Config::get('app.owner_short').' for the following reason: <i>'.$user->banned->reason.'</i><br><br>For inquires contact '.Config::get('app.owner_contact').'');
+            return to_route('landing')->withError('Login denied. User '.$user->id.' is banned from '.Config::get('app.owner_short').'. For inquiries, contact '.Config::get('app.owner_contact').'. Reason: '.$user->banned->reason);
         }
 
         if ($user && $user->accepted_privacy) {
