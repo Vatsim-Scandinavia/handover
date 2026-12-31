@@ -173,6 +173,8 @@ jobs:
 
   # Combine the per-platform digests into one multi-arch manifest list and tag
   # it. Gated on the test suite so a broken build never gets published.
+  # This is a required check, and GitHub counts a skipped one as passed. So the
+  # job also runs, and fails, when a job it needs did not succeed.
   merge:
     name: Merge & publish multi-arch manifest
     runs-on: ubuntu-latest
@@ -180,8 +182,13 @@ jobs:
       - lint
       - test
       - build-container
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || !success()
     steps:
+      - name: Require every needed job to have succeeded
+        run: jq -e 'all(.result == "success")' <<< "$NEEDS"
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+
       - name: Download digests
         uses: actions/download-artifact@v8
         with:
