@@ -1147,7 +1147,7 @@ parameters:
 			path: app/User.php
 
 		-
-			message: '#^Method App\\User\:\:banned\(\) should return App\\BannedUser but returns Illuminate\\Database\\Eloquent\\Relations\\HasOne\<App\\BannedUser, \$this\(App\\User\)\>\.$#'
+			message: '#^Method App\\User\:\:banned\(\) should return App\\BannedUser but returns Illuminate\\Database\\Eloquent\\Relations\\HasOne\<App\\BannedUser, \$this\(App\\User\), App\\BannedUser\|null\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/User.php
