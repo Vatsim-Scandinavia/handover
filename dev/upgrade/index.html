@@ -1615,6 +1615,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#manager-rules-match-exactly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Manager rules match attribute values exactly
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#light-and-dark-themes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1891,6 +1902,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#manager-rules-match-exactly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Manager rules match attribute values exactly
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#light-and-dark-themes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2036,6 +2058,7 @@ For details, see <a href="#token-lifetimes-are-shorter">token lifetimes are shor
 <li>Add the allowed origins of <a href="#handover-supports-public-clients">public clients</a>.</li>
 <li>Add post-logout redirect URIs for <a href="#logging-out-asks-for-confirmation">logout</a>.</li>
 <li>Store the pilot rating ID <a href="#pilot-rating-id-is-a-number">as a number</a>.</li>
+<li>Let manager rules <a href="#manager-rules-match-exactly">tell similar attribute values apart</a>.</li>
 </ul>
 <p>If you run Handover without the container, step 3 imports nothing, and the migration imports the signing key instead.</p>
 </li>
@@ -2220,6 +2243,12 @@ The ID is still <code>null</code> when the token lacks the <code>vatsim_details<
 Once you nest groups, the array also lists groups a member inherits.
 Clients that only want direct memberships should filter on <code>direct: true</code>.
 See the <a href="../reference/api/#groups">user API</a>.</p>
+<h4 id="manager-rules-match-exactly">Manager rules match attribute values exactly<a class="headerlink" href="#manager-rules-match-exactly" title="Permanent link">&para;</a></h4>
+<p>In 3.x, a rule for <code>Malmo</code> also matched groups with <code>Malmö</code> or <code>malmo</code>.
+It now matches only <code>Malmo</code>.
+Before you upgrade, compare the values in your attribute rules with the values on your groups.
+Managers lose access to a group whose value differs in case or accents.
+To give it back, correct the value or add a rule for it.</p>
 <h4 id="light-and-dark-themes">Light and dark themes<a class="headerlink" href="#light-and-dark-themes" title="Permanent link">&para;</a></h4>
 <p>Handover now has a light and a dark theme, and follows the operating system by default.
 Signed-in members can switch between system, light and dark with the toggle next to their name.
@@ -2270,7 +2299,7 @@ They'll be better off on the specific page in question.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 00:08:58 UTC">December 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 31, 2026 14:10:59 UTC">December 31, 2026</span>
   </span>
 
     
