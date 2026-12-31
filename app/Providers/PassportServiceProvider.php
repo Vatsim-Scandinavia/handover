@@ -34,6 +34,10 @@ class PassportServiceProvider extends BaseServiceProvider
     {
         parent::register();
 
+        // Handover does not use device codes and has no oauth_device_codes table.
+        // Set here, before boot() loads the routes that read it.
+        Passport::$deviceCodeGrantEnabled = false;
+
         // Scoped, so a long-lived worker re-reads the store for each request or job.
         $this->app->scoped(SigningKeyStore::class, fn (): SigningKeyStore => new SigningKeyStore(storage_path('oauth-keys')));
 
