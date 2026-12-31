@@ -104,6 +104,74 @@ jobs:
       - name: Execute unit and feature tests via PHPUnit
         run: ./vendor/bin/phpunit --color=always --testdox
 
+  test-database:
+    name: Test suite (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["mysql:8.4", "mariadb:11.4"]
+    services:
+      database:
+        image: ${{ matrix.image }}
+        # Matches the connection in .env.example.
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: handover
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 || mariadb-admin ping -h 127.0.0.1"
+          --health-interval 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+
+      - name: Copy environment file
+        run: cp .env.example .env
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: composer-8.5-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.5-
+
+      - name: Install Composer dependencies
+        run: composer install --no-ansi --no-interaction --no-progress --prefer-dist
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Build front-end assets
+        run: |
+          npm ci
+          npm run build
+
+      # phpunit.xml pins SQLite so a local run can't wipe a development database.
+      # Only this job removes the pin.
+      - name: Execute tests against the service database
+        run: |
+          sed -i '/name="DB_/d' phpunit.xml
+          ./vendor/bin/phpunit --color=always
+
+      # Fails if the tests never migrated this database, so ran on SQLite.
+      - name: Check that the tests used the service database
+        run: php artisan migrate:status --database=mysql
+
   # Each platform is built on its own native runner in parallel and pushed by
   # digest. This avoids the slow QEMU emulation of building linux/arm64 on an
   # amd64 host. The digests are stitched into a single multi-arch manifest by
@@ -181,6 +249,7 @@ jobs:
     needs:
       - lint
       - test
+      - test-database
       - build-container
     if: github.event_name == 'push' || !success()
     steps:
