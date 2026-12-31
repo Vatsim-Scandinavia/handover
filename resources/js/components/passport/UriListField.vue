@@ -35,7 +35,7 @@ function remove(index) {
 
 <template>
     <fieldset>
-        <legend class="form-label fs-6">{{ legend }}</legend>
+        <legend class="form-label fs-6">{{ legend }} <small v-if="minItems > 0" class="text-muted">(required)</small></legend>
         <slot />
         <div v-for="(uri, index) in uris" :key="index" class="mb-2">
             <div class="input-group has-validation">
@@ -46,6 +46,7 @@ function remove(index) {
                     :class="{ 'is-invalid': errors[`${errorKey}.${index}`] }"
                     :aria-label="`${itemLabel} ${index + 1}`"
                     :placeholder="placeholder"
+                    required
                     @input="emit('change')"
                 >
                 <button

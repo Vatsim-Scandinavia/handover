@@ -381,13 +381,14 @@ async function copySecret() {
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label" for="client-name">Name</label>
+                        <label class="form-label" for="client-name">Name <small class="text-muted">(required)</small></label>
                         <input
                             id="client-name"
                             v-model="form.name"
                             type="text"
                             class="form-control"
                             :class="{ 'is-invalid': errors.name }"
+                            required
                         >
                         <div v-if="errors.name" class="invalid-feedback">{{ errors.name[0] }}</div>
                     </div>
@@ -457,7 +458,7 @@ async function copySecret() {
                         <p class="text-muted small mb-1">A new client gets these from its redirect URIs. Add later ones yourself.</p>
                     </UriListField>
                     <fieldset class="mb-0">
-                        <legend class="form-label fs-6">Grant types</legend>
+                        <legend class="form-label fs-6">Grant types <small class="text-muted">(required)</small></legend>
                         <div v-for="grant in grantTypeOptions" :key="grant" class="form-check">
                             <input
                                 :id="`grant-${grant}`"
@@ -473,7 +474,7 @@ async function copySecret() {
                         <div v-if="grantTypesError" class="text-danger small">{{ grantTypesError }}</div>
                     </fieldset>
                     <fieldset class="mt-3 mb-0">
-                        <legend class="form-label fs-6">Allowed scopes</legend>
+                        <legend class="form-label fs-6">Allowed scopes <small class="text-muted">(required)</small></legend>
                         <p class="text-muted small mb-2">
                             The member data the service may ask for. Tick at least one, and only what the service needs.
                             <template v-if="!form.implicitDefaultScopes">The service must request scopes by name; a request with no scopes fails.</template>
