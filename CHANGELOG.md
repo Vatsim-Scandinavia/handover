@@ -1,5 +1,29 @@
 # Changelog
 
+## [4.0.0-rc.4](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-rc.3...v4.0.0-rc.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* check the login state strictly and escape login errors ([e931069](https://github.com/Vatsim-Scandinavia/handover/commit/e931069995b16a36affcb65be73d84749d75a1ca))
+* explain each grant type in the OAuth client form ([5dda664](https://github.com/Vatsim-Scandinavia/handover/commit/5dda664775df6a22aca6c2eeb504853bef7aa435))
+* give the members page a stable order ([28436a9](https://github.com/Vatsim-Scandinavia/handover/commit/28436a99ba4281abb62c639734d1612c4f663fdf))
+* keep secrets and member data out of Sentry and logs ([68282d1](https://github.com/Vatsim-Scandinavia/handover/commit/68282d1647d677ef9feab3c9649f9af71c860cd3))
+* let groups:add-admin promote system-administrators again ([f2af995](https://github.com/Vatsim-Scandinavia/handover/commit/f2af995ea572bcf439b4a8b5a6814fe0f18d104e))
+* mark required fields in the OAuth client form ([821f7c0](https://github.com/Vatsim-Scandinavia/handover/commit/821f7c0503f229ef960c9e7647e5626a382683c4))
+* match manager rules on the exact tag and attribute value ([4965e42](https://github.com/Vatsim-Scandinavia/handover/commit/4965e42b25b89df0b86e7a6a50cf6643476244fe))
+* refuse suspended and banned members everywhere ([530cd61](https://github.com/Vatsim-Scandinavia/handover/commit/530cd617861192a00f305a9d72ea7663ff0269d7))
+* say members of any required group may sign in ([03a35db](https://github.com/Vatsim-Scandinavia/handover/commit/03a35db19141c952c66cfcf9325bacf7b33ac2cc))
+* say when allowed origins are filled from redirect URIs ([e9d1ddc](https://github.com/Vatsim-Scandinavia/handover/commit/e9d1ddc53e56703bb353d11db91a3269d2cafb2a))
+* show Recommended once on the OpenID Connect scopes heading ([0a34d1b](https://github.com/Vatsim-Scandinavia/handover/commit/0a34d1b0215e791655deca6f7f65ddaf1c7f38e5))
+* warn that the client type is fixed for both types ([82ecb28](https://github.com/Vatsim-Scandinavia/handover/commit/82ecb280f73d10c23783e2968197e56e87bf8b3a))
+* warn what deleting an OAuth client does to members ([9698a7d](https://github.com/Vatsim-Scandinavia/handover/commit/9698a7dbef1caac697728e1e7daf5a99845c1ba1))
+
+
+### Miscellaneous Chores
+
+* update composer dependencies ([a762806](https://github.com/Vatsim-Scandinavia/handover/commit/a762806388fea4eed632913accf571109f62647d))
+
 ## [4.0.0-rc.3](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-rc.2...v4.0.0-rc.3) (2026-12-31)
 
 
