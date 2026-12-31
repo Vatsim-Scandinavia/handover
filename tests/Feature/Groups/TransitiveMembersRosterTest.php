@@ -9,6 +9,7 @@ use App\Models\GroupManagerRuleByGroup;
 use App\Services\GroupMembershipResolver;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -186,5 +187,27 @@ class TransitiveMembersRosterTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('groups.members.index', Group::factory()->create()))
             ->assertForbidden();
+    }
+
+    // MySQL can order equal names differently on each page. SQLite does not.
+    public function test_paging_shows_every_member_once_when_names_are_equal(): void
+    {
+        $group = Group::factory()->create();
+        $members = User::factory()->count(120)->create(['first_name' => 'Kari', 'last_name' => 'Nordmann']);
+        $group->members()->attach($members->modelKeys(), ['created_at' => now()]);
+        $admin = $this->admin();
+
+        $seen = [];
+        foreach (range(1, 5) as $page) {
+            $this->actingAs($admin)
+                ->get(route('groups.members.index', ['group' => $group, 'page' => $page]))
+                ->assertViewHas('members', function (LengthAwarePaginator $members) use (&$seen): bool {
+                    $seen = [...$seen, ...$members->pluck('id')];
+
+                    return true;
+                });
+        }
+
+        $this->assertEqualsCanonicalizing($members->modelKeys(), $seen);
     }
 }

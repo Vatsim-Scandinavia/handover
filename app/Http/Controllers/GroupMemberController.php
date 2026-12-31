@@ -37,7 +37,8 @@ class GroupMemberController extends Controller
         $sourceMap = $this->resolver->transitiveMembers($group);
 
         $search = $request->string('search')->toString();
-        $query = User::query()->whereIn('id', array_keys($sourceMap))->matching($search)->orderBy('first_name');
+        $query = User::query()->whereIn('id', array_keys($sourceMap))->matching($search)
+            ->orderBy('first_name')->orderBy('last_name')->orderBy('id');
 
         $members = $query->paginate(25)->withQueryString();
 
@@ -74,7 +75,7 @@ class GroupMemberController extends Controller
             return response()->json([]);
         }
 
-        $users = User::matching($term)->orderBy('first_name')->orderBy('last_name')
+        $users = User::matching($term)->orderBy('first_name')->orderBy('last_name')->orderBy('id')
             ->limit(10)->get(['id', 'first_name', 'last_name']);
         $memberIds = $group->members()->whereKey($users->modelKeys())->pluck('users.id')->all();
 
