@@ -26,10 +26,9 @@ php artisan groups:add-admin 1234567
 
 Adds the member with the given CID to the group with the slug `system-administrators`.
 If the group does not exist, the command creates it as an admin group.
+If it exists but is not an admin group, the command promotes it.
+Its direct members then become admins.
 The member must have logged in to Handover once.
-
-The command fails if a group with that slug exists but is not an admin group.
-Fix that group by hand first.
 
 ## `key:get`
 

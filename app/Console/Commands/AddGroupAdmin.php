@@ -12,7 +12,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Description('Add a user to the System Administrators group, creating it if necessary')]
+#[Description('Add a user to the System Administrators group, creating or promoting the group if necessary')]
 #[Signature('groups:add-admin {cid : VATSIM CID to add as system admin}')]
 class AddGroupAdmin extends Command
 {
@@ -27,19 +27,15 @@ class AddGroupAdmin extends Command
             return self::FAILURE;
         }
 
-        $existing = Group::query()->where('slug', 'system-administrators')->first();
+        $group = Group::query()->firstOrCreate(
+            ['slug' => 'system-administrators'],
+            ['name' => 'System Administrators', 'is_admin_group' => true],
+        );
 
-        if ($existing && ! $existing->is_admin_group) {
-            $this->error("A group with slug 'system-administrators' already exists but is not an admin group. Resolve this manually.");
-
-            return self::FAILURE;
+        if (! $group->is_admin_group) {
+            $group->update(['is_admin_group' => true]);
+            $this->warn("Promoted '{$group->name}' to an admin group. Its direct members are now admins.");
         }
-
-        $group = $existing ?? Group::query()->create([
-            'slug' => 'system-administrators',
-            'name' => 'System Administrators',
-            'is_admin_group' => true,
-        ]);
 
         $who = "{$user->full_name} (CID: {$cid})";
         $where = "'{$group->name}' (UUID: {$group->id}, slug: {$group->slug})";

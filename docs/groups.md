@@ -71,4 +71,4 @@ To manage a whole region or division uniformly, assign a shared attribute (e.g. 
 
 Manager rules can be mutual or self-referential, which supports federated governance patterns where groups co-administer each other.
 
-To bootstrap the first administrator, run `php artisan groups:add-admin {cid}`. This finds or creates a `system-administrators` admin group and adds the user to it. See [artisan commands](reference/commands.md#groupsadd-admin).
+To bootstrap the first administrator, run `php artisan groups:add-admin {cid}`. This creates or promotes the `system-administrators` admin group and adds the user to it. See [artisan commands](reference/commands.md#groupsadd-admin).

@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Only booleans are allowed in &&, App\\Models\\Group\|null given on the left side\.$#'
-			identifier: booleanAnd.leftNotBoolean
-			count: 1
-			path: app/Console/Commands/AddGroupAdmin.php
-
-		-
 			message: '#^Only booleans are allowed in a negated boolean, App\\User\|null given\.$#'
 			identifier: booleanNot.exprNotBoolean
 			count: 1

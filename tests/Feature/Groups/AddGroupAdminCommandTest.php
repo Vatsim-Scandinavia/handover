@@ -55,12 +55,17 @@ class AddGroupAdminCommandTest extends TestCase
             ->assertExitCode(1);
     }
 
-    public function test_fails_when_slug_exists_but_is_not_admin_group(): void
+    public function test_promotes_existing_group_and_keeps_its_name(): void
     {
         User::factory()->create(['id' => 1234567]);
-        Group::factory()->create(['slug' => 'system-administrators', 'is_admin_group' => false]);
+        $group = Group::factory()->create(['slug' => 'system-administrators', 'name' => 'Ops', 'is_admin_group' => false]);
 
         $this->artisan('groups:add-admin', ['cid' => 1234567])
-            ->assertExitCode(1);
+            ->assertExitCode(0);
+
+        $group->refresh();
+        $this->assertTrue($group->is_admin_group);
+        $this->assertSame('Ops', $group->name);
+        $this->assertTrue($group->members()->where('user_id', 1234567)->exists());
     }
 }
