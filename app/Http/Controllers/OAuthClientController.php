@@ -32,6 +32,13 @@ class OAuthClientController extends Controller
         'client_credentials' => 'Client credentials',
     ];
 
+    /** What the form says each grant type does. */
+    private const array GRANT_TYPE_HINTS = [
+        'authorization_code' => 'Members sign in with it',
+        'refresh_token' => 'Keeps members signed in past an hour',
+        'client_credentials' => 'The service calls Handover as itself, with no member',
+    ];
+
     /**
      * Grant types the form ticks for a new client, as createAuthorizationCodeGrantClient()
      * sets them. They are also the only grant types a public client may have.
@@ -64,6 +71,7 @@ class OAuthClientController extends Controller
     {
         return view('admin.oauth-clients', [
             'grantTypes' => self::GRANT_TYPES,
+            'grantTypeHints' => self::GRANT_TYPE_HINTS,
             'defaultGrantTypes' => self::DEFAULT_GRANT_TYPES,
             'scopeGroups' => $this->scopeGroups(),
             'defaultScopes' => ClientPolicy::DEFAULT_SCOPES,

@@ -23,6 +23,8 @@ import UriListField from './UriListField.vue';
 const props = defineProps({
     /** Grant types an admin can give any client, mapped to their labels. */
     grantTypes: { type: Object, required: true },
+    /** What each grant type does, shown under its label. */
+    grantTypeHints: { type: Object, required: true },
     /** Grant types ticked for a new client, and the only ones a public client may have. */
     defaultGrantTypes: { type: Array, required: true },
     /** Every scope, as { label, recommended, scopes: [{ id, description, hint }] } groups in display order. */
@@ -461,8 +463,10 @@ async function copySecret() {
                                 type="checkbox"
                                 class="form-check-input"
                                 :value="grant"
+                                :aria-describedby="grantTypeHints[grant] ? `grant-${grant}-hint` : undefined"
                             >
                             <label class="form-check-label" :for="`grant-${grant}`">{{ grantLabel(grant) }}</label>
+                            <div v-if="grantTypeHints[grant]" :id="`grant-${grant}-hint`" class="text-muted small">{{ grantTypeHints[grant] }}</div>
                         </div>
                         <div v-if="grantTypesError" class="text-danger small">{{ grantTypesError }}</div>
                     </fieldset>
