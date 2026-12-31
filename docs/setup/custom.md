@@ -19,7 +19,7 @@ FROM %%image_tag%%
 
 !!! tip
     The `v%%major%%` tag follows the latest release of that major version.
-    Pin an exact tag, such as `%%version%%`, if you'd rather decide for yourself when to pick up a new release.
+    Pin an exact tag, such as `v%%version%%`, if you'd rather decide for yourself when to pick up a new release.
 
 ## Example
 

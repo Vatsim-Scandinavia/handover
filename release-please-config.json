@@ -4,7 +4,8 @@
   "changelog-path": "CHANGELOG.md",
   "draft": false,
   "extra-files": [
-    "config/app.php"
+    "config/app.php",
+    { "type": "generic", "path": "docker-compose.yaml" }
   ],
   "packages": {
     ".": {

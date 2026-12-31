@@ -3,7 +3,7 @@ version: '3'
 services:
   web:
     container_name: handover
-    image: ghcr.io/vatsim-scandinavia/handover:v3
+    image: ghcr.io/vatsim-scandinavia/handover:v4 # x-release-please-major
     ports:
         - 8080:80
         - 8443:443

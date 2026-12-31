@@ -364,6 +364,8 @@ Leave `APP_NAME` as it is: it still names the session cookie, so changing or rem
 A footer on every page says who runs your Handover and credits Handover to VATSIM Scandinavia.
 See [front page heading](setup/theme.md#front-page-heading).
 
+If you bind your own `layouts/header.blade.php`, remove the bind. Handover no longer reads that file.
+
 #### Why this is a major release
 
 Passport 13 changed behaviour Handover depends on as an OAuth provider.

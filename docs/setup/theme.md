@@ -66,9 +66,6 @@ Set [`APP_TAGLINE`](../reference/environment-variables.md#optional-theming) to d
 The footer says your Handover is run by [`APP_OWNER`](../reference/environment-variables.md#required), and credits Handover to VATSIM Scandinavia.
 The Handover version shows on the management pages only.
 
-To change more than the text, bind your own Blade **file** to `/app/resources/views/layouts/header.blade.php`.
-Start from a copy of the original file and edit it.
-
 ## Simplified Data Protection Policy
 
 Before a member's data is stored, Handover shows a short summary of your Data Protection Policy as icons and bullet points.
