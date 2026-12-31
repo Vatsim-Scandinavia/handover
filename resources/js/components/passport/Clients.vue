@@ -393,6 +393,7 @@ async function copySecret() {
                     </div>
                     <fieldset v-if="form.id === null" class="mb-3">
                         <legend class="form-label fs-6">Client type</legend>
+                        <p class="text-muted small mb-1">You cannot change the type later.</p>
                         <div class="form-check">
                             <input
                                 id="client-type-confidential"
@@ -413,7 +414,7 @@ async function copySecret() {
                                 :value="false"
                             >
                             <label class="form-check-label" for="client-type-public">Public</label>
-                            <div class="text-muted small">The service runs in the browser, has no secret and must use PKCE. You cannot change the type later.</div>
+                            <div class="text-muted small">The service runs in the browser or as a mobile or desktop app, and has no secret.</div>
                         </div>
                         <div v-if="errors.confidential" class="text-danger small" role="alert">{{ errors.confidential[0] }}</div>
                     </fieldset>

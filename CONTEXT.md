@@ -49,7 +49,7 @@ A client that holds a secret, because it runs on a server the relying party cont
 _Avoid_: private client, backend client
 
 **Public client**:
-A client with no secret, because it runs in the member's browser where a secret can't be kept. It must prove each sign-in with PKCE.
+A client with no secret, because it runs on the member's device, in a browser or an app, where a secret can't be kept. It must prove each sign-in with PKCE.
 _Avoid_: SPA client, browser client
 
 **Allowed origin**:

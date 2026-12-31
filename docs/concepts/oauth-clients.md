@@ -30,7 +30,7 @@ Choose the type when you create a client. You cannot change it later.
 | Type | Use |
 | ---- | --- |
 | Confidential | The service runs on a server and keeps the secret there. This is the default. |
-| Public | The service runs in the member's browser, such as a single-page app, where a secret cannot be kept. |
+| Public | The service runs in the member's browser or as a mobile or desktop app, where a secret cannot be kept. |
 
 A public client has no secret and no **Regenerate** button.
 It must prove each sign-in with PKCE, using the `S256` method, see [public clients](../integrations/oidc.md#public-clients).
