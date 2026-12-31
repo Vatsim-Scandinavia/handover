@@ -230,8 +230,13 @@ class OAuthClientController extends Controller
             'redirect_uris.required' => 'Add at least one redirect URI.',
             'redirect_uris.min' => 'Add at least one redirect URI.',
             'redirect_uris.*.required' => 'Enter a redirect URI.',
+            'grant_types.min' => 'Tick at least one grant type.',
+            'allowed_scopes.required' => 'Tick at least one scope.',
+            'allowed_scopes.min' => 'Tick at least one scope.',
         ], [
             'redirect_uris.*' => 'redirect URI',
+            'allowed_origins.*' => 'allowed origin',
+            'post_logout_redirect_uris.*' => 'post-logout redirect URI',
         ]);
     }
 
@@ -261,7 +266,7 @@ class OAuthClientController extends Controller
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
             if (is_string($value) && (Origin::normalise($value) === null || ! Origin::isAllowedForPublicClients($value))) {
-                $fail('The :attribute must be an origin such as https://example.test, with no path. Only https, or http on localhost, 127.0.0.1 or [::1] for development, is allowed.');
+                $fail('The :attribute must look like https://example.test, with no path. Use https, or http on localhost, 127.0.0.1 or [::1] for development.');
             }
         };
     }
