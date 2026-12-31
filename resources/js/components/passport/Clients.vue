@@ -453,6 +453,7 @@ async function copySecret() {
                         @change="form.originsFollowRedirectUris = false"
                     >
                         <p class="text-muted small mb-1">The origins the service may call the token and UserInfo endpoints from, such as <code>https://example.test</code>.</p>
+                        <p class="text-muted small mb-1">A new client gets these from its redirect URIs. Add later ones yourself.</p>
                     </UriListField>
                     <fieldset class="mb-0">
                         <legend class="form-label fs-6">Grant types</legend>
