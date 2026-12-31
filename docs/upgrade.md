@@ -65,6 +65,10 @@ The container also moves the OAuth signing key into a key store that supports [k
 
 ### Upgrade steps
 
+--8<-- "database-versions.md"
+On an older version, the migrations can fail partway. To check yours, run `SELECT VERSION();`.
+Upgrade the database server before you start.
+
 1. Enable maintenance mode in the running 3.x container, so the backup misses no changes:
 
     ```sh
@@ -81,6 +85,12 @@ The container also moves the OAuth signing key into a key store that supports [k
     ```sh
     php artisan migrate --force
     ```
+
+    !!! danger "If a migration fails, do not run `migrate` again"
+        The database is half upgraded, and a second run can stop with `Duplicate column name`.
+        Fix the cause of the first error.
+        Restore the database backup into an empty database, as in step 2 of [rolling back to 3.x](#rolling-back-to-3x).
+        Then run this step again.
 
     The migrations do the following:
 

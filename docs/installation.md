@@ -8,14 +8,16 @@ We recommend running it with Docker, for example through [Portainer](https://www
 ### Docker (recommended)
 
 - A Docker environment to run containers.
-- A MySQL database. The image does not include one.
+- A compatible database. The image does not include one.
+  --8<-- "database-versions.md"
 - A reverse proxy, if you host more than one website on the same server.
 - An OAuth client from [VATSIM Connect](integrations/vatsim-connect.md).
 
 ### Manual (unsupported)
 
 - A web server that can host PHP websites, such as Apache or Nginx.
-- A MySQL database.
+- A compatible database.
+  --8<-- "database-versions.md"
 - PHP and extensions that meet the [Laravel 13 requirements](https://laravel.com/docs/13.x/deployment). Handover needs PHP 8.4, 8.5 or 8.6.
 - You build the Composer and npm dependencies yourself, set up the scheduler, and clear caches on every update.
 
@@ -25,7 +27,7 @@ Replace the name if yours differs.
 ## Setup
 
 1. Pull the `%%image_tag%%` image.
-2. Create the MySQL database.
+2. Create the database.
 3. Create a volume for the storage folder.
    It holds sessions and the OAuth signing keys, so they survive when you recreate the container.
 
