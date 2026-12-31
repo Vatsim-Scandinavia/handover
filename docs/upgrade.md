@@ -65,13 +65,13 @@ The container also moves the OAuth signing key into a key store that supports [k
 
 ### Upgrade steps
 
-1. Back up the database and the storage volume. This is not optional for this release: hashing the secrets, changing the client schema and moving the signing key cannot be undone, and a [rollback](#rolling-back-to-3x) needs the backup.
-2. Enable maintenance mode in the running 3.x container:
+1. Enable maintenance mode in the running 3.x container, so the backup misses no changes:
 
     ```sh
     php artisan down
     ```
 
+2. Back up the database and the storage volume. This is not optional for this release: hashing the secrets, changing the client schema and moving the signing key cannot be undone, and a [rollback](#rolling-back-to-3x) needs the backup.
 3. Change the image tag from `:v3` to `:v4`, pull it, and recreate the container.
    The floating `:v3` tag never moves to 4.0.0, so you must change it.
    On start, the container imports `oauth-private.key` into `oauth-keys/`. For details, see [signing keys move to a key store](#signing-keys-move-to-a-key-store).
@@ -125,22 +125,26 @@ The container also moves the OAuth signing key into a key store that supports [k
 
 ### Rolling back to 3.x
 
-Once you have run `passport:hash`, a 3.x container cannot verify any client secret, because 3.x compares secrets in plain text.
-Switching the image back is not enough.
+3.x cannot read the 4.0.0 client schema or verify hashed client secrets.
+Switching the image back is not enough: you must also restore the backup you took before the upgrade.
 
-1. Switch the image tag back to the one you noted before the upgrade, and recreate the container.
-2. Restore the database backup you took in step 1.
-3. Restore `oauth-private.key` and `oauth-public.key` from the storage volume backup you took in step 1.
+1. Enable maintenance mode with `php artisan down`, because 3.x fails on the 4.0.0 database.
+   Then switch the image tag back to the one you noted before the upgrade, and recreate the container.
+2. Drop the database, create it again empty, and load the database backup into it.
+
+    !!! danger "Do not load the backup over the upgraded database"
+        On MySQL, the load fails after it has dropped `oauth_clients`.
+        On MariaDB, the load works but leaves 4.0.0 tables behind, and your next upgrade fails.
+
+3. Delete `oauth-keys/` from the storage volume, and restore `oauth-private.key` and `oauth-public.key` from its backup.
    4.0.0 moved the signing key into `oauth-keys/`, and 3.x reads only these two files.
+   If `oauth-keys/` stays, your next upgrade does not import the 3.x key.
    If you set the key in `PASSPORT_PRIVATE_KEY` and `PASSPORT_PUBLIC_KEY` instead, set both variables again.
 4. Clear the caches with `php artisan optimize:clear`.
+5. Lift maintenance mode with `php artisan up`.
 
-The `group_hierarchy` table from 4.0.0 does no harm to 3.x if you keep it, but the restore removes it anyway.
-
-3.x cannot read the 4.0.0 client schema, so you must restore the backup.
-The restore removes every client created after the upgrade, together with its tokens.
-Clients created after the upgrade have UUID IDs, which 3.x cannot store.
-To keep such a client, create it again in 3.x and give the service its new ID and secret.
+The restore removes everything added after the upgrade, including new clients and their tokens.
+To keep a new client, create it again in 3.x and give the service its new ID and secret.
 
 ### What changed
 
