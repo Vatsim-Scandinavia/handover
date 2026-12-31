@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.0.0-rc.3](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-rc.2...v4.0.0-rc.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* turn off the unused device code grant ([d63dab6](https://github.com/Vatsim-Scandinavia/handover/commit/d63dab61765e7a6e198be4eecf0f8360c55eff48))
+
+
+### Miscellaneous Chores
+
+* log VATSIM Connect responses that are not JSON ([500292b](https://github.com/Vatsim-Scandinavia/handover/commit/500292b73a562df3b67e5cad6441783c5600a7e3))
+
 ## [4.0.0-rc.2](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-rc.1...v4.0.0-rc.2) (2026-12-23)
 
 You thought this release candidate would be a *proper* release candidate? Me too. Alas, here we are.
