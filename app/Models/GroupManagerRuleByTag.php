@@ -20,4 +20,9 @@ class GroupManagerRuleByTag extends Model
     {
         return $this->belongsTo(Group::class, 'manager_group_id');
     }
+
+    public function targets(Group $group): bool
+    {
+        return $group->tags->contains(fn (GroupTag $tag): bool => $tag->tag === $this->target_tag);
+    }
 }

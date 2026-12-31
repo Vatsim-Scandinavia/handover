@@ -92,6 +92,7 @@ The container also moves the OAuth signing key into a key store that supports [k
     - Add the allowed origins of [public clients](#handover-supports-public-clients).
     - Add post-logout redirect URIs for [logout](#logging-out-asks-for-confirmation).
     - Store the pilot rating ID [as a number](#pilot-rating-id-is-a-number).
+    - Let manager rules [tell similar attribute values apart](#manager-rules-match-exactly).
 
     If you run Handover without the container, step 3 imports nothing, and the migration imports the signing key instead.
 
@@ -321,6 +322,14 @@ Each entry in the `groups` array now has a `direct` field.
 Once you nest groups, the array also lists groups a member inherits.
 Clients that only want direct memberships should filter on `direct: true`.
 See the [user API](reference/api.md#groups).
+
+#### Manager rules match attribute values exactly { #manager-rules-match-exactly }
+
+In 3.x, a rule for `Malmo` also matched groups with `Malmö` or `malmo`.
+It now matches only `Malmo`.
+Before you upgrade, compare the values in your attribute rules with the values on your groups.
+Managers lose access to a group whose value differs in case or accents.
+To give it back, correct the value or add a rule for it.
 
 #### Light and dark themes
 

@@ -28,4 +28,9 @@ class GroupManagerRuleByGroup extends Model
     {
         return $this->belongsTo(Group::class, 'target_group_id');
     }
+
+    public function targets(Group $group): bool
+    {
+        return $this->target_group_id === $group->id;
+    }
 }

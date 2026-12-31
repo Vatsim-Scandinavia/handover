@@ -62,7 +62,7 @@
                 <th scope="col" class="actions"><span class="visually-hidden">Actions</span></th>
             </tr></thead>
             <tbody>
-                @foreach($group->targetedByGroupRules as $rule)
+                @foreach($groupRules as $rule)
                 <tr>
                     <td>{{ $rule->managerGroup->name }}</td>
                     <td>Specific group</td>
@@ -101,7 +101,7 @@
                     </td>
                 </tr>
                 @endforeach
-                @if($group->targetedByGroupRules->isEmpty() && $tagRules->isEmpty() && $attrRules->isEmpty())
+                @if($groupRules->isEmpty() && $tagRules->isEmpty() && $attrRules->isEmpty())
                 <tr><td colspan="4" class="empty">No rules yet, so only system administrators can manage this group.</td></tr>
                 @endif
             </tbody>

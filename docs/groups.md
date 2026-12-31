@@ -8,9 +8,9 @@ The groups system is a general-purpose membership and delegation layer. Administ
 
 A group has a slug, an optional description, tags, and attribute values. Tags are free-form strings; attributes are key/value pairs drawn from a global schema of attribute definitions (e.g. `region`, `division`). Any number of groups can be marked as admin groups. Members of those groups have full system access.
 
-Manager rules control delegation. A rule says that members of one group (the manager group) can manage the membership of other groups. Rules can match by a specific target group, by tag (any group carrying a given tag), or by attribute value (any group whose attribute matches a key/value pair). Tag and attribute rules are global: they match every group that satisfies the pattern, including ones created in the future.
+Manager rules control delegation. A rule says that members of one group (the manager group) can manage the membership of other groups. Rules can match by a specific target group, by tag (any group carrying a given tag), or by attribute value (any group whose attribute matches a key/value pair). Tag and attribute rules are global: they match every group that satisfies the pattern, including ones created in the future. Matching is exact: `Malmö` does not match `Malmo` or `malmö`.
 
-Manager access is resolved at request time by checking whether any rule points at the requested group through the user's own memberships. The result is cached per user with a 5-minute TTL and invalidated whenever memberships or rules change.
+Manager access is resolved at request time by checking whether any rule points at the requested group through the user's own memberships. The result is kept for one request only, so a change to memberships or rules applies from the next request.
 
 ---
 

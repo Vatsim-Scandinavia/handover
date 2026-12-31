@@ -229,12 +229,6 @@ parameters:
 			path: app/Http/Controllers/GroupController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\GroupManagerRuleByAttribute\:\:\$target_attribute_key\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/GroupManagerRuleController.php
-
-		-
 			message: '#^Cannot access offset ''manager'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -997,60 +991,6 @@ parameters:
 			path: app/Providers/RouteServiceProvider.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\GroupManagerRuleByAttribute\:\:\$target_attribute_key\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Binary operation "\." between '' \(inherited via "'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Cannot access property \$key on App\\Models\\GroupAttributeDefinition\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Cannot access property \$name on App\\Models\\Group\|null\.$#'
-			identifier: property.nonObject
-			count: 3
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Method App\\Services\\GroupManagerService\:\:grantingRulesFor\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Part \$r\-\>target_attribute_key \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: array.invalidKey
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
-			message: '#^Possibly invalid array key type mixed\.$#'
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: app/Services/GroupManagerService.php
-
-		-
 			message: '#^Method App\\Services\\GroupMembershipResolver\:\:effectiveMembership\(\) should return array\<string, string\|null\> but returns array\<mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1311,12 +1251,6 @@ parameters:
 		-
 			message: '#^Class Tests\\Feature\\Groups\\GroupManagerServiceTest has an uninitialized property \$service\. Give it default value or assign it in the constructor\.$#'
 			identifier: property.uninitialized
-			count: 1
-			path: tests/Feature/Groups/GroupManagerServiceTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, mixed given\.$#'
-			identifier: argument.type
 			count: 1
 			path: tests/Feature/Groups/GroupManagerServiceTest.php
 

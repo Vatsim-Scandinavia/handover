@@ -11,8 +11,7 @@ use App\Models\GroupManagerRuleByTag;
 use App\User;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 
 /**
  * Which groups each group manager may manage. Admins may manage every group;
@@ -23,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 #[Scoped]
 class GroupManagerService
 {
-    /** @var array<int, list<string>> user id => manageable group ids */
+    /** @var array<int, array<int, string>> user id => manageable group ids */
     private array $manageable = [];
 
     public function __construct(
@@ -56,100 +55,78 @@ class GroupManagerService
         return $query;
     }
 
-    /** @return list<string> */
+    /** @return array<int, string> */
     public function manageableGroupIds(User $user): array
     {
         return $this->manageable[$user->id] ??= $this->resolveManageableGroupIds($user);
     }
 
+    /**
+     * Every manager rule that targets the group.
+     *
+     * @return Collection<int, GroupManagerRuleByGroup|GroupManagerRuleByTag|GroupManagerRuleByAttribute>
+     */
+    public function rulesTargeting(Group $group): Collection
+    {
+        $group->loadMissing('tags', 'attributeValues.definition');
+
+        return $this->rules()->filter(fn ($rule): bool => $rule->targets($group));
+    }
+
+    /** @return array<int, string> why the user may manage the group, one sentence per rule */
     public function grantingRulesFor(User $user, Group $group): array
     {
         $membership = $this->resolver->effectiveMembership($user);
-        $userGroupIds = array_keys($membership);
-        if ($userGroupIds === []) {
-            return [];
-        }
+        $viaGroups = Group::query()->whereIn('id', $membership)->get();
 
-        // Name lookup for the "inherited via X" suffix.
-        $viaNames = Group::query()->whereIn('id', array_values(array_filter($membership, fn (?string $v): bool => $v !== null)))
-            ->pluck('name', 'id');
-        $inheritedSuffix = function (string $managerGroupId) use ($membership, $viaNames): string {
-            $viaId = $membership[$managerGroupId] ?? null;
+        return $this->rulesTargeting($group)
+            ->whereIn('manager_group_id', array_keys($membership))
+            ->map(function ($rule) use ($membership, $viaGroups): string {
+                $match = match (true) {
+                    $rule instanceof GroupManagerRuleByTag => " (via tag \"{$rule->target_tag}\")",
+                    $rule instanceof GroupManagerRuleByAttribute => " (via {$rule->target_attribute_key}={$rule->target_attribute_value})",
+                    default => '',
+                };
+                $via = $membership[$rule->manager_group_id];
 
-            return $viaId === null ? '' : ' (inherited via "'.($viaNames[$viaId] ?? 'unknown').'")';
-        };
-
-        $rules = [];
-
-        // NB: uses a by-reference closure (not `fn (...) =>`), because PHP arrow
-        // functions capture outer variables by value — an arrow fn here would push
-        // into a local copy of $rules and silently discard it (pre-existing latent
-        // bug fixed while wiring in the inherited-via suffix).
-        GroupManagerRuleByGroup::query()->whereIn('manager_group_id', $userGroupIds)
-            ->where('target_group_id', $group->id)
-            ->with('managerGroup')
-            ->get()
-            ->each(function ($r) use (&$rules, $inheritedSuffix): void {
-                $rules[] = "Member of \"{$r->managerGroup->name}\"".$inheritedSuffix($r->manager_group_id);
-            });
-
-        $groupTags = $group->tags->pluck('tag')->toArray();
-        if (! empty($groupTags)) {
-            GroupManagerRuleByTag::query()->whereIn('manager_group_id', $userGroupIds)
-                ->whereIn('target_tag', $groupTags)
-                ->with('managerGroup')
-                ->get()
-                ->each(function ($r) use (&$rules, $inheritedSuffix): void {
-                    $rules[] = "Member of \"{$r->managerGroup->name}\" (via tag \"{$r->target_tag}\")".$inheritedSuffix($r->manager_group_id);
-                });
-        }
-
-        $group->loadMissing('attributeValues.definition');
-        $groupAttrPairs = $group->attributeValues->mapWithKeys(fn ($av): array => [
-            $av->definition->key => $av->value,
-        ])->all();
-
-        GroupManagerRuleByAttribute::query()->whereIn('manager_group_id', $userGroupIds)
-            ->with('managerGroup')
-            ->get()
-            ->each(function ($r) use ($groupAttrPairs, &$rules, $inheritedSuffix): void {
-                if (($groupAttrPairs[$r->target_attribute_key] ?? null) === $r->target_attribute_value) {
-                    $rules[] = "Member of \"{$r->managerGroup->name}\" (via {$r->target_attribute_key}={$r->target_attribute_value})".$inheritedSuffix($r->manager_group_id);
-                }
-            });
-
-        return $rules;
+                return "Member of \"{$rule->managerGroup?->name}\"".$match.($via === null ? '' : " (inherited via \"{$viaGroups->find($via)?->name}\")");
+            })
+            ->values()
+            ->all();
     }
 
-    /** @return list<string> */
+    /** @return array<int, string> */
     private function resolveManageableGroupIds(User $user): array
     {
+        // The navigation asks this on every page, and most users are in no group.
         $userGroupIds = $this->resolver->effectiveGroupIds($user);
         if ($userGroupIds === []) {
             return [];
         }
 
-        $byGroup = GroupManagerRuleByGroup::query()->whereIn('manager_group_id', $userGroupIds)
-            ->pluck('target_group_id')
-            ->toArray();
+        $rules = $this->rules()->whereIn('manager_group_id', $userGroupIds);
+        if ($rules->isEmpty()) {
+            return [];
+        }
 
-        // One join per rule kind: the groups whose tag or attribute a rule names.
-        $byTag = DB::table('group_tags')
-            ->join('group_manager_rules_by_tag', 'group_manager_rules_by_tag.target_tag', '=', 'group_tags.tag')
-            ->whereIn('group_manager_rules_by_tag.manager_group_id', $userGroupIds)
-            ->pluck('group_tags.group_id')
-            ->toArray();
+        return Group::with('tags', 'attributeValues.definition')->get()
+            ->filter(fn (Group $group): bool => $rules->contains(fn ($rule): bool => $rule->targets($group)))
+            ->map(fn (Group $group): string => $group->id)
+            ->values()
+            ->all();
+    }
 
-        $byAttribute = DB::table('group_attribute_values')
-            ->join('group_attribute_definitions', 'group_attribute_definitions.id', '=', 'group_attribute_values.attribute_definition_id')
-            ->join('group_manager_rules_by_attribute', function (JoinClause $join): void {
-                $join->on('group_manager_rules_by_attribute.target_attribute_key', '=', 'group_attribute_definitions.key')
-                    ->on('group_manager_rules_by_attribute.target_attribute_value', '=', 'group_attribute_values.value');
-            })
-            ->whereIn('group_manager_rules_by_attribute.manager_group_id', $userGroupIds)
-            ->pluck('group_attribute_values.group_id')
-            ->toArray();
-
-        return array_values(array_unique(array_filter(array_merge($byGroup, $byTag, $byAttribute), is_string(...))));
+    /**
+     * Rules are matched in PHP: MySQL's collation ignores case and accents.
+     *
+     * @return Collection<int, GroupManagerRuleByGroup|GroupManagerRuleByTag|GroupManagerRuleByAttribute>
+     */
+    private function rules(): Collection
+    {
+        return collect([
+            ...GroupManagerRuleByGroup::with('managerGroup')->get(),
+            ...GroupManagerRuleByTag::with('managerGroup')->get(),
+            ...GroupManagerRuleByAttribute::with('managerGroup')->get(),
+        ]);
     }
 }

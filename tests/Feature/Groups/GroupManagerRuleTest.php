@@ -11,6 +11,7 @@ use App\Models\GroupManagerRuleByGroup;
 use App\Models\GroupManagerRuleByTag;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -48,6 +49,31 @@ class GroupManagerRuleTest extends TestCase
         $group = Group::factory()->create();
         $this->actingAs($this->adminUser())
             ->get(route('groups.rules.index', $group))->assertOk();
+    }
+
+    public function test_rules_page_lists_only_the_rules_that_target_the_group(): void
+    {
+        $target = Group::factory()->create();
+        $target->tags()->create(['tag' => 'vacc']);
+        $def = GroupAttributeDefinition::factory()->create(['key' => 'city']);
+        $target->attributeValues()->create(['attribute_definition_id' => $def->id, 'value' => 'Malmö']);
+        $manager = ['manager_group_id' => Group::factory()->create()->id];
+
+        $byGroup = GroupManagerRuleByGroup::query()->create([...$manager, 'target_group_id' => $target->id]);
+        $byTag = GroupManagerRuleByTag::query()->create([...$manager, 'target_tag' => 'vacc']);
+        $byAttribute = GroupManagerRuleByAttribute::query()->create([...$manager, 'target_attribute_key' => 'city', 'target_attribute_value' => 'Malmö']);
+
+        $other = ['manager_group_id' => Group::factory()->create()->id];
+        GroupManagerRuleByGroup::query()->create([...$other, 'target_group_id' => Group::factory()->create()->id]);
+        GroupManagerRuleByTag::query()->create([...$other, 'target_tag' => 'VACC']);
+        GroupManagerRuleByAttribute::query()->create([...$other, 'target_attribute_key' => 'city', 'target_attribute_value' => 'Malmo']);
+
+        $this->actingAs($this->adminUser())
+            ->get(route('groups.rules.index', $target))
+            ->assertOk()
+            ->assertViewHas('groupRules', fn (Collection $rules): bool => $rules->pluck('id')->all() === [$byGroup->id])
+            ->assertViewHas('tagRules', fn (Collection $rules): bool => $rules->pluck('id')->all() === [$byTag->id])
+            ->assertViewHas('attrRules', fn (Collection $rules): bool => $rules->pluck('id')->all() === [$byAttribute->id]);
     }
 
     public function test_can_add_group_type_rule(): void

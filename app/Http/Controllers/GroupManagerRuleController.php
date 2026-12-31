@@ -9,23 +9,20 @@ use App\Models\GroupAttributeDefinition;
 use App\Models\GroupManagerRuleByAttribute;
 use App\Models\GroupManagerRuleByGroup;
 use App\Models\GroupManagerRuleByTag;
-use Illuminate\Contracts\Database\Query\Builder;
+use App\Services\GroupManagerService;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class GroupManagerRuleController extends Controller
 {
+    public function __construct(private readonly GroupManagerService $managers) {}
+
     public function destroyFromOverview(Request $request, string $type, int $rule)
     {
         $this->authorize('manageRules', Group::class);
 
-        match ($type) {
-            'group' => GroupManagerRuleByGroup::query()->findOrFail($rule)->delete(),
-            'tag' => GroupManagerRuleByTag::query()->findOrFail($rule)->delete(),
-            'attribute' => GroupManagerRuleByAttribute::query()->findOrFail($rule)->delete(),
-            default => abort(404),
-        };
+        $this->findRule($type, $rule)->delete();
 
         return back()->with('success', 'Rule removed.');
     }
@@ -53,26 +50,19 @@ class GroupManagerRuleController extends Controller
     {
         $this->authorize('manageRules', Group::class);
 
-        $group->load('tags', 'attributeValues.definition', 'targetedByGroupRules.managerGroup');
-
         $allGroups = Group::query()->orderBy('name')->get();
         $definitions = GroupAttributeDefinition::query()->orderBy('key')->get();
 
-        $tagRules = $group->tags->isEmpty()
-            ? collect()
-            : GroupManagerRuleByTag::with('managerGroup')
-                ->whereIn('target_tag', $group->tags->pluck('tag')->toArray())
-                ->get();
+        $rules = $this->managers->rulesTargeting($group);
 
-        $attrRules = GroupManagerRuleByAttribute::with('managerGroup')
-            ->get()
-            ->filter(fn ($r) => $group->attributeValues()
-                ->where('value', $r->target_attribute_value)
-                ->whereHas('definition', fn (Builder $q) => $q->where('key', $r->target_attribute_key))
-                ->exists()
-            );
-
-        return view('groups.rules', ['group' => $group, 'allGroups' => $allGroups, 'definitions' => $definitions, 'tagRules' => $tagRules, 'attrRules' => $attrRules]);
+        return view('groups.rules', [
+            'group' => $group,
+            'allGroups' => $allGroups,
+            'definitions' => $definitions,
+            'groupRules' => $rules->whereInstanceOf(GroupManagerRuleByGroup::class),
+            'tagRules' => $rules->whereInstanceOf(GroupManagerRuleByTag::class),
+            'attrRules' => $rules->whereInstanceOf(GroupManagerRuleByAttribute::class),
+        ]);
     }
 
     public function store(Request $request, Group $group)
@@ -93,27 +83,21 @@ class GroupManagerRuleController extends Controller
     {
         $this->authorize('manageRules', Group::class);
 
-        match ($type) {
-            'group' => GroupManagerRuleByGroup::query()->where('id', $rule)
-                ->where('target_group_id', $group->id)
-                ->firstOrFail()
-                ->delete(),
-            'tag' => tap(GroupManagerRuleByTag::query()->findOrFail($rule), function (GroupManagerRuleByTag $r) use ($group): void {
-                abort_unless($group->tags()->where('tag', $r->target_tag)->exists(), 404);
-            })->delete(),
-            'attribute' => tap(GroupManagerRuleByAttribute::query()->findOrFail($rule), function (GroupManagerRuleByAttribute $r) use ($group): void {
-                abort_unless(
-                    $group->attributeValues()
-                        ->whereHas('definition', fn (Builder $q) => $q->where('key', $r->target_attribute_key))
-                        ->where('value', $r->target_attribute_value)
-                        ->exists(),
-                    404
-                );
-            })->delete(),
-            default => abort(404),
-        };
+        $managerRule = $this->findRule($type, $rule);
+        abort_unless($managerRule->targets($group), 404);
+        $managerRule->delete();
 
         return back()->with('success', 'Rule removed.');
+    }
+
+    private function findRule(string $type, int $id): GroupManagerRuleByAttribute|GroupManagerRuleByGroup|GroupManagerRuleByTag
+    {
+        return match ($type) {
+            'group' => GroupManagerRuleByGroup::query()->findOrFail($id),
+            'tag' => GroupManagerRuleByTag::query()->findOrFail($id),
+            'attribute' => GroupManagerRuleByAttribute::query()->findOrFail($id),
+            default => abort(404),
+        };
     }
 
     private function storeGroupRule(Request $request, Group $group): void

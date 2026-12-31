@@ -81,6 +81,37 @@ class GroupManagerServiceTest extends TestCase
         $this->assertTrue($this->service->canManage($manager, $targetGroup));
     }
 
+    public function test_tags_and_attribute_values_match_exactly(): void
+    {
+        $manager = User::factory()->create();
+        $managerGroup = Group::factory()->create();
+        $managerGroup->members()->attach($manager->id, ['created_at' => now()]);
+        $def = GroupAttributeDefinition::factory()->create(['key' => 'city']);
+        GroupManagerRuleByTag::query()->create(['manager_group_id' => $managerGroup->id, 'target_tag' => 'vacc']);
+        GroupManagerRuleByAttribute::query()->create([
+            'manager_group_id' => $managerGroup->id,
+            'target_attribute_key' => 'city',
+            'target_attribute_value' => 'Malmö',
+        ]);
+        $group = function (string $tag, string $city) use ($def): Group {
+            $group = Group::factory()->create();
+            $group->tags()->create(['tag' => $tag]);
+            $group->attributeValues()->create(['attribute_definition_id' => $def->id, 'value' => $city]);
+
+            return $group;
+        };
+        $byTag = $group('vacc', 'Oslo');
+        $byAttribute = $group('other', 'Malmö');
+        $otherCase = $group('VACC', 'malmö');
+        $otherAccent = $group('vácc', 'Malmo');
+
+        $this->assertEqualsCanonicalizing([$byTag->id, $byAttribute->id], $this->service->manageableGroupIds($manager));
+        $this->assertCount(1, $this->service->grantingRulesFor($manager, $byTag));
+        $this->assertCount(1, $this->service->grantingRulesFor($manager, $byAttribute));
+        $this->assertSame([], $this->service->grantingRulesFor($manager, $otherCase));
+        $this->assertSame([], $this->service->grantingRulesFor($manager, $otherAccent));
+    }
+
     public function test_cannot_manage_without_matching_rule(): void
     {
         $manager = User::factory()->create();

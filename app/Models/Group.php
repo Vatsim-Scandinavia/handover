@@ -126,15 +126,6 @@ class Group extends Model
         return $this->hasMany(GroupManagerRuleByAttribute::class, 'manager_group_id');
     }
 
-    // Rules TO this group (who can manage it) — used on the rules management page
-    /**
-     * @return HasMany<GroupManagerRuleByGroup, $this>
-     */
-    public function targetedByGroupRules(): HasMany
-    {
-        return $this->hasMany(GroupManagerRuleByGroup::class, 'target_group_id');
-    }
-
     protected function casts(): array
     {
         return ['is_admin_group' => 'boolean'];
