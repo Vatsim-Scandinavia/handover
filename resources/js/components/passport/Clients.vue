@@ -431,7 +431,9 @@ async function copySecret() {
                         :errors="errors"
                         error-key="redirect_uris"
                         :min-items="1"
-                    />
+                    >
+                        <p class="text-muted small mb-1">Where users are sent after signing in. Must match the client's configuration.</p>
+                    </UriListField>
                     <UriListField
                         v-model="form.postLogoutRedirectUris"
                         class="mb-3"
