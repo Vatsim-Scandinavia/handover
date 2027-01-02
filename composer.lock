@@ -1857,16 +1857,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.13.2",
+            "version": "2.13.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "1c5249bb58fd1996c3d28ebcd4c3458f45d0de66"
+                "reference": "cec95a471f788e9af85f8e1b1b2fc510d9d09445"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/1c5249bb58fd1996c3d28ebcd4c3458f45d0de66",
-                "reference": "1c5249bb58fd1996c3d28ebcd4c3458f45d0de66",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/cec95a471f788e9af85f8e1b1b2fc510d9d09445",
+                "reference": "cec95a471f788e9af85f8e1b1b2fc510d9d09445",
                 "shasum": ""
             },
             "require": {
@@ -1956,8 +1956,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-31T11:53:51+00:00",
-            "published-time": "2026-12-31T12:02:37+00:00"
+            "time": "2027-01-01T23:12:24+00:00",
+            "published-time": "2027-01-02T00:45:52+00:00"
         },
         {
             "name": "league/config",
@@ -3358,16 +3358,16 @@
         },
         {
             "name": "php-http/discovery",
-            "version": "1.22.0",
+            "version": "1.22.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/discovery.git",
-                "reference": "8fdd81fe05de32d28b33391771124a6080f6b8ce"
+                "reference": "f6ea5201bf87dbde06df0aa86a7f5ee9fab3c1f1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/discovery/zipball/8fdd81fe05de32d28b33391771124a6080f6b8ce",
-                "reference": "8fdd81fe05de32d28b33391771124a6080f6b8ce",
+                "url": "https://api.github.com/repos/php-http/discovery/zipball/f6ea5201bf87dbde06df0aa86a7f5ee9fab3c1f1",
+                "reference": "f6ea5201bf87dbde06df0aa86a7f5ee9fab3c1f1",
                 "shasum": ""
             },
             "require": {
@@ -3428,10 +3428,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/discovery/issues",
-                "source": "https://github.com/php-http/discovery/tree/1.22.0"
+                "source": "https://github.com/php-http/discovery/tree/1.22.1"
             },
-            "time": "2026-12-22T15:19:57+00:00",
-            "published-time": "2026-12-22T15:21:17+00:00"
+            "time": "2027-01-02T09:53:35+00:00",
+            "published-time": "2027-01-02T09:54:05+00:00"
         },
         {
             "name": "phpoption/phpoption",
@@ -8284,16 +8284,16 @@
         },
         {
             "name": "laravel/boost",
-            "version": "v2.11.2",
+            "version": "v2.11.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/boost.git",
-                "reference": "df11f33496bb31fb6b452eb78550941c9208a3fc"
+                "reference": "9df1f74875dd2242b153f1d9a7ed01fa454c51c9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/boost/zipball/df11f33496bb31fb6b452eb78550941c9208a3fc",
-                "reference": "df11f33496bb31fb6b452eb78550941c9208a3fc",
+                "url": "https://api.github.com/repos/laravel/boost/zipball/9df1f74875dd2242b153f1d9a7ed01fa454c51c9",
+                "reference": "9df1f74875dd2242b153f1d9a7ed01fa454c51c9",
                 "shasum": ""
             },
             "require": {
@@ -8348,8 +8348,8 @@
                 "issues": "https://github.com/laravel/boost/issues",
                 "source": "https://github.com/laravel/boost"
             },
-            "time": "2026-12-18T07:46:33+00:00",
-            "published-time": "2026-12-18T07:47:41+00:00"
+            "time": "2027-01-01T16:38:52+00:00",
+            "published-time": "2027-01-01T16:39:38+00:00"
         },
         {
             "name": "laravel/mcp",
@@ -10176,16 +10176,16 @@
         },
         {
             "name": "sebastian/exporter",
-            "version": "8.2.1",
+            "version": "8.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/exporter.git",
-                "reference": "24a3b69bba4a12ab615fca9d34680c5598d9ab7a"
+                "reference": "cc63260c79808223cd6400283e066b62f1d2cd0b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/exporter/zipball/24a3b69bba4a12ab615fca9d34680c5598d9ab7a",
-                "reference": "24a3b69bba4a12ab615fca9d34680c5598d9ab7a",
+                "url": "https://api.github.com/repos/sebastianbergmann/exporter/zipball/cc63260c79808223cd6400283e066b62f1d2cd0b",
+                "reference": "cc63260c79808223cd6400283e066b62f1d2cd0b",
                 "shasum": ""
             },
             "require": {
@@ -10194,12 +10194,12 @@
                 "sebastian/recursion-context": "^8.0.1"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.3"
+                "phpunit/phpunit": "^13.5.7"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "8.2-dev"
+                    "dev-main": "8.3-dev"
                 }
             },
             "autoload": {
@@ -10242,7 +10242,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/exporter/issues",
                 "security": "https://github.com/sebastianbergmann/exporter/security/policy",
-                "source": "https://github.com/sebastianbergmann/exporter/tree/8.2.1"
+                "source": "https://github.com/sebastianbergmann/exporter/tree/8.3.0"
             },
             "funding": [
                 {
@@ -10256,14 +10256,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/sebastian/exporter",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-08-07T07:22:06+00:00",
-            "published-time": "2026-08-07T07:23:47+00:00"
+            "time": "2027-01-02T11:27:35+00:00",
+            "published-time": "2027-01-02T11:28:02+00:00"
         },
         {
             "name": "sebastian/file-filter",
