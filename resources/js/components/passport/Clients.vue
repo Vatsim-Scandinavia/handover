@@ -45,9 +45,16 @@ function requiredGroupsLabel(client) {
     return client.required_groups.map((id) => groupNames.value[id] ?? id).join(', ');
 }
 
+const unsupportedGrantTypes = {
+    implicit: 'Implicit',
+    password: 'Password',
+    personal_access: 'Personal access',
+    'urn:ietf:params:oauth:grant-type:device_code': 'Device code',
+};
+
 /** @param {string} grant */
 function grantLabel(grant) {
-    return props.grantTypes[grant] ?? `${grant} (legacy)`;
+    return props.grantTypes[grant] ?? `${unsupportedGrantTypes[grant] ?? grant} (not supported)`;
 }
 
 /** @type {import('vue').Ref<OAuthClient[]>} */
