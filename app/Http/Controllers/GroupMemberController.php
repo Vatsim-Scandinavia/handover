@@ -37,7 +37,7 @@ class GroupMemberController extends Controller
         $sourceMap = $this->resolver->transitiveMembers($group);
 
         $search = $request->string('search')->toString();
-        $query = User::query()->whereIn('id', array_keys($sourceMap))->matching($search)
+        $query = User::query()->whereKey(array_keys($sourceMap))->matching($search)
             ->orderBy('first_name')->orderBy('last_name')->orderBy('id');
 
         $members = $query->paginate(25)->withQueryString();
@@ -45,7 +45,7 @@ class GroupMemberController extends Controller
         // Names for the descendant groups a membership rolls up through.
         $viaIds = collect($sourceMap)->flatten()->unique()
             ->reject(fn ($id): bool => $id === $group->id)->values();
-        $viaNames = Group::query()->whereIn('id', $viaIds)->pluck('name', 'id');
+        $viaNames = Group::query()->whereKey($viaIds)->pluck('name', 'id');
 
         // userId => ['direct' => bool, 'via' => list<string names>]
         $memberSources = collect($sourceMap)->map(fn ($sources): array => [

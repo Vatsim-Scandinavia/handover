@@ -70,7 +70,7 @@ class Group extends Model
      */
     public function parents(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class, 'group_hierarchy', 'child_id', 'parent_id');
+        return $this->belongsToMany(self::class, 'group_hierarchy', 'child_id', 'parent_id');
     }
 
     // Groups nested INTO this group (its children).
@@ -79,7 +79,7 @@ class Group extends Model
      */
     public function children(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class, 'group_hierarchy', 'parent_id', 'child_id');
+        return $this->belongsToMany(self::class, 'group_hierarchy', 'parent_id', 'child_id');
     }
 
     /**

@@ -49,7 +49,7 @@ class GroupManagerService
     {
         $query = Group::query();
         if (! $this->admins->isAdmin($user)) {
-            $query->whereIn('id', $this->manageableGroupIds($user));
+            $query->whereKey($this->manageableGroupIds($user));
         }
 
         return $query;
@@ -77,7 +77,7 @@ class GroupManagerService
     public function grantingRulesFor(User $user, Group $group): array
     {
         $membership = $this->resolver->effectiveMembership($user);
-        $viaGroups = Group::query()->whereIn('id', $membership)->get();
+        $viaGroups = Group::query()->whereKey($membership)->get();
 
         return $this->rulesTargeting($group)
             ->whereIn('manager_group_id', array_keys($membership))

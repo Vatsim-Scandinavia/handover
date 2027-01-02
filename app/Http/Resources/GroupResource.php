@@ -27,7 +27,7 @@ class GroupResource extends JsonResource
             return new Collection;
         }
 
-        return Group::query()->whereIn('id', array_keys($membership))
+        return Group::query()->whereKey(array_keys($membership))
             ->with('tags', 'attributeValues.definition')
             ->orderBy('name')
             ->get()

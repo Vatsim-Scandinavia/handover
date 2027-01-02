@@ -112,7 +112,7 @@ class GroupController extends Controller
         // Groups this one is a member of through its direct parents, each
         // with the direct parents it comes through.
         $through = $this->resolver->indirectMemberOf($group);
-        $indirectMemberOf = Group::query()->whereIn('id', array_keys($through))->orderBy('name')->get()
+        $indirectMemberOf = Group::query()->whereKey(array_keys($through))->orderBy('name')->get()
             ->map(fn (Group $g): array => [
                 'group' => $g,
                 'through' => $group->parents->whereIn('id', $through[$g->id])->pluck('name')->sort()->values()->all(),
