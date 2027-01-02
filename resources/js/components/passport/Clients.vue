@@ -88,7 +88,7 @@ let secretModal = null;
 
 onMounted(() => {
     formModal = new Modal(formModalEl.value);
-    secretModal = new Modal(secretModalEl.value);
+    secretModal = new Modal(secretModalEl.value, { backdrop: 'static', keyboard: false });
     fetchClients();
 });
 
@@ -227,11 +227,11 @@ async function save() {
             : await axios.post('/admin/oauth-clients', payload);
 
         formModal.hide();
-        await fetchClients();
-
+        // Before the reload, which can fail.
         if (!editing && data.secret) {
             reveal(data.secret);
         }
+        await fetchClients();
     } catch (error) {
         // Any other failure is shown as a toast (see server-errors.js).
         if (error.response?.status === 422) {
