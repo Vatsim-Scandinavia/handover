@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.0.0-rc.5](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-rc.4...v4.0.0-rc.5) (2027-01-02)
+
+
+### Bug Fixes
+
+* do not lose a new client secret ([7fa41b5](https://github.com/Vatsim-Scandinavia/handover/commit/7fa41b5f49571b0a5daf85c19e1f9ca9d99654d6))
+* label grant types that Handover does not support ([1439fa6](https://github.com/Vatsim-Scandinavia/handover/commit/1439fa6c4f18484fbc212748ef7fe0d0b11765fe))
+* make OAuth client validation messages readable ([732248d](https://github.com/Vatsim-Scandinavia/handover/commit/732248d01386dc6fd52d4b459cfce2b05cc20b8d))
+* say what redirect URIs are for and that they must match ([8a764ed](https://github.com/Vatsim-Scandinavia/handover/commit/8a764edae2b9baf7f80600e6ad2c82509d1aa482))
+
+
+### Miscellaneous Chores
+
+* update composer dependencies ([77e3391](https://github.com/Vatsim-Scandinavia/handover/commit/77e33914d0cc168de5c483ce856ead5e4d630fed))
+* update npm dependencies ([d7f5f6a](https://github.com/Vatsim-Scandinavia/handover/commit/d7f5f6af74cea38847878febb91ae382a895ef7f))
+* update rector to 2.9.8 ([6b96b6a](https://github.com/Vatsim-Scandinavia/handover/commit/6b96b6ab945a12611dea9eed346c76acca488df4))
+
 ## [4.0.0-rc.4](https://github.com/Vatsim-Scandinavia/handover/compare/v4.0.0-rc.3...v4.0.0-rc.4) (2026-12-31)
 
 
